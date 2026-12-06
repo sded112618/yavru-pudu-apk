@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Yavru Pudu - Patika Yolculuğu</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #0f172a;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    touch-action: none;
+  }
+
+  #gameWrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  canvas#gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+
+  /* Üst HUD Barı */
+  #topHud {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    left: 10px;
+    right: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: auto;
+  }
+
+  .hud-btn {
+    height: 42px;
+    min-width: 42px;
+    padding: 0 10px;
+    border: 2.5px solid #78350f;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+    color: #3b1d04;
+    font-weight: 900;
+    font-size: 16px;
+    box-shadow: 0 3px 0 #78350f, 0 5px 12px rgba(0,0,0,0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.08s;
+  }
+
+  .hud-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #78350f;
+  }
+
+  #heartsBox {
+    height: 42px;
+    padding: 0 11px;
+    border: 2.5px solid #7f1d1d;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #fff1f2 0%, #ffe4e6 100%);
+    color: #991b1b;
+    font-weight: 900;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 3px 0 #7f1d1d, 0 5px 12px rgba(0,0,0,0.25);
+    cursor: pointer;
+  }
+
+  #levelBadge {
+    height: 42px;
+    padding: 0 12px;
+    border: 2.5px solid #1e3a5f;
+    border-radius: 13px;
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-end;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    cursor: pointer;
+  }
+
+  #levelTitle {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fbbf24;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+  }
+
+  #scoreText {
+    font-size: 14px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.1;
+  }
+
+  /* Kalan Pudu Sırası */
+  #puduQueueBar {
+    position: absolute;
+    top: calc(max(10px, env(safe-area-inset-top)) + 50px);
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(4px);
+    padding: 5px 11px;
+    border-radius: 20px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    z-index: 25;
+    pointer-events: none;
+  }
+
+  .pudu-chip {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+  }
+
+  /* Alt Fırlatma & PES Güç Barı */
+  #bottomHud {
+    position: absolute;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 12px;
+    right: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    z-index: 40;
+    pointer-events: auto;
+  }
+
+  #pesBarContainer {
+    width: 100%;
+    max-width: 430px;
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(4px);
+    border: 2px solid #334155;
+    border-radius: 15px;
+    padding: 7px 12px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.45);
+  }
+
+  .pes-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 800;
+    color: #f1f5f9;
+    margin-bottom: 5px;
+  }
+
+  #pesTrack {
+    width: 100%;
+    height: 15px;
+    background: #1e293b;
+    border-radius: 9px;
+    overflow: hidden;
+    position: relative;
+    border: 1.5px solid #475569;
+  }
+
+  #pesFill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);
+    transition: width 0.03s linear;
+  }
+
+  #launchBtn {
+    width: 100%;
+    max-width: 430px;
+    height: 56px;
+    border: 3px solid #78350f;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+    color: #451a03;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    box-shadow: 0 5px 0 #78350f, 0 8px 18px rgba(0,0,0,0.45);
+    cursor: pointer;
+    touch-action: none;
+  }
+
+  #launchBtn:active, #launchBtn.charging {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #78350f;
+    background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+    color: #fff;
+  }
+
+  /* Modallar ve Katmanlar */
+  .overlay-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.82);
+    backdrop-filter: blur(5px);
+    display: none !important;
+    pointer-events: none !important;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .overlay-modal.open {
+    display: flex !important;
+    pointer-events: auto !important;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 390px;
+    background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+    border: 4px solid #78350f;
+    border-radius: 24px;
+    padding: 22px 18px;
+    text-align: center;
+    color: #451a03;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.58);
+  }
+
+  .modal-card h2 {
+    font-size: 22px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .modal-card p {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    margin-bottom: 14px;
+    color: #713f12;
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 14px 14px;
+    margin-top: 8px;
+    border-radius: 15px;
+    border: 3px solid #14532d;
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 900;
+    box-shadow: 0 4px 0 #14532d;
+    cursor: pointer;
+  }
+
+  .action-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #14532d;
+  }
+
+  .action-btn.blue {
+    border-color: #1e3a8a;
+    background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    box-shadow: 0 4px 0 #1e3a8a;
+  }
+
+  .action-btn.red {
+    border-color: #7f1d1d;
+    background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+    box-shadow: 0 4px 0 #7f1d1d;
+  }
+
+  .action-btn.amber {
+    border-color: #78350f;
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    box-shadow: 0 4px 0 #78350f;
+    color: #fff;
+  }
+
+  /* Dil Seçimi Grid */
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 12px 0 6px;
+  }
+
+  .lang-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 3px solid #92400e;
+    background: #fffbeb;
+    color: #451a03;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #92400e;
+    transition: transform 0.1s;
+  }
+
+  .lang-option.active {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    border-color: #14532d;
+    box-shadow: 0 3px 0 #14532d;
+  }
+
+  .lang-option:active {
+    transform: translateY(2px);
+  }
+
+  .lang-flag {
+    font-size: 24px;
+    line-height: 1;
+  }
+
+  /* Patika Yol Haritası */
+  #mapCard {
+    max-width: 420px;
+    height: 82vh;
+    display: flex;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  #trailScroll {
+    flex: 1;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #dcfce7 0%, #bbf7d0 50%, #fef08a 100%);
+    border: 3px solid #166534;
+    border-radius: 16px;
+    padding: 16px 10px;
+    margin: 10px 0;
+    position: relative;
+  }
+
+  .trail-node-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+    position: relative;
+  }
+
+  .trail-node {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 4px solid #78350f;
+    background: #e2e8f0;
+    color: #475569;
+    font-weight: 900;
+    font-size: 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 0 #475569;
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+  }
+
+  .trail-node.unlocked {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    color: #451a03;
+    border-color: #78350f;
+    box-shadow: 0 4px 0 #78350f;
+  }
+
+  .trail-node.completed {
+    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+    color: #fff;
+    border-color: #14532d;
+    box-shadow: 0 4px 0 #14532d;
+  }
+
+  .trail-node.shake {
+    animation: nodeShake 0.35s ease;
+  }
+
+  @keyframes nodeShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+
+  /* Toast Bildirim */
+  #toastMsg {
+    position: fixed;
+    top: 112px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 23, 42, 0.94);
+    color: #fde047;
+    padding: 9px 18px;
+    border-radius: 22px;
+    font-size: 13px;
+    font-weight: 800;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s;
+    white-space: nowrap;
+    border: 1.5px solid #fbbf24;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  #toastMsg.show {
+    opacity: 1;
+  }
+
+  /* Reklam Simülasyon Ekranı */
+  #adSimModal .modal-card {
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    border-color: #38bdf8;
+    color: #f8fafc;
+  }
+
+  #adSimModal p {
+    color: #cbd5e1;
+  }
+
+  /* 1000. Bölüm Büyük Final Perdesi */
+  #finaleOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 300;
+    display: none !important;
+    pointer-events: none !important;
+    overflow: hidden;
+  }
+
+  #finaleOverlay.open {
+    display: block !important;
+    pointer-events: auto !important;
+  }
+
+  canvas#finaleCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    background: repeating-linear-gradient(
+      90deg,
+      #7f1d1d 0px,
+      #b91c1c 18px,
+      #991b1b 36px,
+      #450a0a 54px
+    );
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.7);
+    transition: transform 2.4s cubic-bezier(0.25, 0.9, 0.3, 1);
+    z-index: 10;
+  }
+
+  #curtainLeft {
+    left: 0;
+    transform: translateX(-102%);
+    border-right: 6px solid #fbbf24;
+  }
+
+  #curtainRight {
+    right: 0;
+    transform: translateX(102%);
+    border-left: 6px solid #fbbf24;
+  }
+
+  #finaleOverlay.closed #curtainLeft,
+  #finaleOverlay.closed #curtainRight {
+    transform: translateX(0%);
+  }
+
+  #finalePlaque {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+    border: 4px solid #78350f;
+    border-radius: 22px;
+    padding: 22px 20px;
+    text-align: center;
+    color: #451a03;
+    width: 88%;
+    max-width: 360px;
+    z-index: 20;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.7s ease 1.8s;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.75);
+  }
+
+  #finaleOverlay.closed #finalePlaque {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  /* PIN Tuş Takımı */
+  .pin-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .pin-btn {
+    padding: 12px;
+    font-size: 18px;
+    font-weight: 900;
+    border-radius: 12px;
+    border: 2px solid #78350f;
+    background: #fffbeb;
+    color: #451a03;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div id="gameWrapper">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Üst HUD -->
+  <div id="topHud">
+    <div class="hud-left">
+      <button class="hud-btn" id="btnMap" title="Patika">🗺️</button>
+      <button class="hud-btn" id="btnRestart" title="Yenile">🔄</button>
+      <button class="hud-btn" id="btnBleat" title="Ses">🐑</button>
+      <button class="hud-btn" id="btnLang" title="Dil">🇹🇷</button>
+    </div>
+    <div class="hud-right">
+      <div id="heartsBox" title="Canlar">❤️ <span id="heartsCount">5</span>/5</div>
+      <div id="levelBadge">
+        <div id="levelTitle">BÖLÜM 1 / 1000</div>
+        <div id="scoreText">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kalan Pudu Sırası -->
+  <div id="puduQueueBar"></div>
+
+  <!-- Alt Fırlatma & PES Güç Barı -->
+  <div id="bottomHud">
+    <div id="pesBarContainer">
+      <div class="pes-labels">
+        <span id="lblPower">GÜÇ: %0</span>
+        <span id="lblAngle">AÇI: 14°</span>
+      </div>
+      <div id="pesTrack">
+        <div id="pesFill"></div>
+      </div>
+    </div>
+    <button id="launchBtn">BASILI TUT VE FIRLAT 🚀</button>
+  </div>
+
+  <div id="toastMsg"></div>
+</div>
+
+<!-- 1. Dil Seçim Menüsü (4 Dil + Bayraklar) -->
+<div class="overlay-modal" id="langModal">
+  <div class="modal-card">
+    <div style="font-size:36px; margin-bottom:4px;">🌍</div>
+    <h2 id="langModalTitle">Dil Seçin / Select Language</h2>
+    <p id="langModalSub">Oyunu oynamak istediğiniz dili seçin:</p>
+    <div class="lang-grid">
+      <button class="lang-option" data-lang="tr">
+        <span class="lang-flag">🇹🇷</span>
+        <span>Türkçe</span>
+      </button>
+      <button class="lang-option" data-lang="en">
+        <span class="lang-flag">🇬🇧</span>
+        <span>English</span>
+      </button>
+      <button class="lang-option" data-lang="es">
+        <span class="lang-flag">🇪🇸</span>
+        <span>Español</span>
+      </button>
+      <button class="lang-option" data-lang="de">
+        <span class="lang-flag">🇩🇪</span>
+        <span>Deutsch</span>
+      </button>
+    </div>
+    <button class="action-btn" id="btnCloseLang">Tamam</button>
+  </div>
+</div>
+
+<!-- 2. Patika Yol Haritası -->
+<div class="overlay-modal" id="mapModal">
+  <div class="modal-card" id="mapCard">
+    <h2 id="mapTitle">🗺️ Patika Yolculuğu</h2>
+    <p id="mapSubtitle" style="margin-bottom:4px;">Bölümler sırayla açılır (1 - 1000)</p>
+    <div id="trailScroll"></div>
+    <button class="action-btn amber" id="btnCloseMap">Oyuna Dön</button>
+  </div>
+</div>
+
+<!-- 3. Bölüm Sonuç Penceresi -->
+<div class="overlay-modal" id="resultModal">
+  <div class="modal-card">
+    <div id="resultEmoji" style="font-size:46px; margin-bottom:4px;">🏆</div>
+    <h2 id="resultTitle">BÖLÜM TAMAMLANDI!</h2>
+    <div id="resultStars" style="font-size:30px; margin:6px 0;">⭐⭐⭐</div>
+    <p id="resultDesc">Harika atış! Patikada bir sonraki durağa geçmeye hazırsın.</p>
+    <button class="action-btn" id="btnResultPrimary">Sonraki Bölüm ▶</button>
+    <button class="action-btn amber" id="btnResultRetry">Tekrar Oyna 🔄</button>
+  </div>
+</div>
+
+<!-- 4. 5 Can Bittiğinde Ödüllü Reklam Penceresi -->
+<div class="overlay-modal" id="outOfHeartsModal">
+  <div class="modal-card">
+    <div style="font-size:44px; margin-bottom:4px;">💔</div>
+    <h2 id="noHeartsTitle">5 CANIN BİTTİ!</h2>
+    <p id="noHeartsDesc">Yolculuğa devam etmek için kısa bir ödüllü reklam izleyerek 5 canını hemen doldurabilirsin.</p>
+    <button class="action-btn blue" id="btnWatchRewarded">🎬 Reklam İzle (+5 ❤️ Doldur)</button>
+    <button class="action-btn amber" id="btnBackToMapFromHearts">🗺️ Patika Haritası</button>
+  </div>
+</div>
+
+<!-- 5. Reklam Simülatörü (Ödüllü & 10 Bölüm Geçiş Reklamı) -->
+<div class="overlay-modal" id="adSimModal">
+  <div class="modal-card">
+    <div style="font-size:38px; margin-bottom:6px;">📺</div>
+    <h2 id="adSimTitle">REKLAM OYNATILIYOR</h2>
+    <p id="adSimDesc">Ödülünüz hazırlanıyor, lütfen bekleyin...</p>
+    <div style="font-size:28px; font-weight:900; color:#38bdf8; margin:10px 0;" id="adTimerText">10</div>
+    <button class="action-btn" id="btnFinishAd" style="display:none;">Devam Et ▶</button>
+  </div>
+</div>
+
+<!-- 6. Geliştirici PIN (1000. Bölüm Önizleme) -->
+<div class="overlay-modal" id="devPinModal">
+  <div class="modal-card">
+    <h2>🔒 Yapımcı Önizleme</h2>
+    <p id="pinDisplay" style="font-size:22px; font-weight:900; letter-spacing:6px;">_ _ _ _</p>
+    <div class="pin-grid" id="pinPad"></div>
+    <button class="action-btn red" id="btnClosePin">Kapat</button>
+  </div>
+</div>
+
+<!-- 7. 1000. Bölüm Büyük Final ve Kırmızı Perde -->
+<div id="finaleOverlay">
+  <canvas id="finaleCanvas"></canvas>
+  <div class="curtain" id="curtainLeft"></div>
+  <div class="curtain" id="curtainRight"></div>
+  <div id="finalePlaque">
+    <div style="font-size:36px; margin-bottom:4px;">🦌❤️🏡</div>
+    <h2 id="finaleTitle" style="font-size:20px; font-weight:900; margin-bottom:6px;">1000. BÖLÜM • BÜYÜK KAVUŞMA!</h2>
+    <p id="finaleText" style="font-size:13px; font-weight:700; margin-bottom:12px;">Yavru Pudu ve arkadaşları 1000 zorlu kaleyi aşarak ailelerinin yuvasına kavuştu!</p>
+    <button class="action-btn" id="btnReplayFromFinale">Baştan Oyna (Bölüm 1)</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* =========================================================
+     1. ÇOK DİLLİ SİSTEM (TÜRKÇE, ENGLISH, ESPAÑOL, DEUTSCH)
+  ========================================================= */
+  const I18N = {
+    tr: {
+      flag: '🇹🇷',
+      name: 'Türkçe',
+      langTitle: 'Dil Seçin',
+      langSub: 'Oyunu oynamak istediğiniz dili seçin:',
+      ok: 'Tamam',
+      levelFmt: (lvl) => `BÖLÜM ${lvl} / 1000`,
+      powerFmt: (p) => `GÜÇ: %${p}`,
+      angleFmt: (a) => `AÇI: ${a}°`,
+      holdLaunch: 'BASILI TUT VE FIRLAT 🚀',
+      chargingLaunch: 'BIRAK VE FIRLAT! 🔥',
+      flyingWait: 'PUDU UÇUYOR... 🦌',
+      mapTitle: '🗺️ Patika Yolculuğu',
+      mapSub: 'Bölümler sırayla açılır (1 - 1000)',
+      backToGame: 'Oyuna Dön',
+      lockedToast: 'Önce mevcut bölümü tamamlamalısın!',
+      winTitle: 'BÖLÜM TAMAMLANDI!',
+      winDesc: 'Harika atış! Patikada bir sonraki durağa geçmeye hazırsın.',
+      nextLevel: 'Sonraki Bölüm ▶',
+      retryLevel: 'Tekrar Oyna 🔄',
+      failTitle: 'KALE YIKILMADI!',
+      failDesc: (h) => `1 can kaybettin! Kalan canın: ${h} ❤️`,
+      tryAgainBtn: (h) => `Tekrar Dene (${h} ❤️)`,
+      noHeartsTitle: '5 CANIN BİTTİ!',
+      noHeartsDesc: 'Yolculuğa devam etmek için ödüllü reklam izleyerek 5 canını hemen doldurabilirsin.',
+      watchRewardedBtn: '🎬 Reklam İzle (+5 ❤️ Doldur)',
+      mapBtn: '🗺️ Patika Haritası',
+      adRewardTitle: 'ÖDÜLLÜ REKLAM',
+      adRewardDesc: '5 can hakkın yenileniyor, lütfen bekle...',
+      adInterTitle: '10. BÖLÜM ARA REKLAMI',
+      adInterDesc: 'Patika yolculuğu devam ediyor...',
+      adContinueBtn: '✕ Reklamı Kapat ve Devam Et ▶',
+      heartsRefilled: '5 Can Dolduruldu! ❤️❤️❤️❤️❤️',
+      heartsFullToast: 'Canların zaten dolu! (5/5 ❤️)',
+      tapAbilityToast: 'Havada dokun: Özel Güç! ⚡',
+      tntHitToast: '💥 TNT Patladı! -1 ❤️ Can Kaybı!',
+      finaleTitle: '1000. BÖLÜM • BÜYÜK KAVUŞMA!',
+      finaleText: 'Yavru Pudu ve arkadaşları 1000 zorlu kaleyi aşarak ailelerinin yuvasına kavuştu!',
+      replayAll: 'Baştan Oyna (Bölüm 1)'
+    },
+    en: {
+      flag: '🇬🇧',
+      name: 'English',
+      langTitle: 'Select Language',
+      langSub: 'Choose your preferred language:',
+      ok: 'Confirm',
+      levelFmt: (lvl) => `LEVEL ${lvl} / 1000`,
+      powerFmt: (p) => `POWER: ${p}%`,
+      angleFmt: (a) => `ANGLE: ${a}°`,
+      holdLaunch: 'HOLD & LAUNCH 🚀',
+      chargingLaunch: 'RELEASE TO FIRE! 🔥',
+      flyingWait: 'PUDU FLYING... 🦌',
+      mapTitle: '🗺️ Trail Journey',
+      mapSub: 'Levels unlock one by one (1 - 1000)',
+      backToGame: 'Back to Game',
+      lockedToast: 'Complete your current level first!',
+      winTitle: 'LEVEL CLEARED!',
+      winDesc: 'Awesome shot! Ready to walk to the next stop on the trail.',
+      nextLevel: 'Next Level ▶',
+      retryLevel: 'Play Again 🔄',
+      failTitle: 'CASTLE SURVIVED!',
+      failDesc: (h) => `You lost 1 heart! Remaining hearts: ${h} ❤️`,
+      tryAgainBtn: (h) => `Try Again (${h} ❤️)`,
+      noHeartsTitle: 'OUT OF HEARTS!',
+      noHeartsDesc: 'Watch a short rewarded ad to refill all 5 hearts and continue your journey.',
+      watchRewardedBtn: '🎬 Watch Ad (Refill +5 ❤️)',
+      mapBtn: '🗺️ Trail Map',
+      adRewardTitle: 'REWARDED AD',
+      adRewardDesc: 'Refilling your 5 hearts, please wait...',
+      adInterTitle: '10-LEVEL BREAK AD',
+      adInterDesc: 'Your trail adventure continues shortly...',
+      adContinueBtn: '✕ Close Ad & Continue ▶',
+      heartsRefilled: '5 Hearts Refilled! ❤️❤️❤️❤️❤️',
+      heartsFullToast: 'Your hearts are already full! (5/5 ❤️)',
+      tapAbilityToast: 'Tap mid-air for Special Power! ⚡',
+      tntHitToast: '💥 TNT Exploded! -1 ❤️ Heart Lost!',
+      finaleTitle: 'LEVEL 1000 • GRAND REUNION!',
+      finaleText: 'Baby Pudu and friends conquered 1000 fortresses and reunited with their family!',
+      replayAll: 'Play Again (Level 1)'
+    },
+    es: {
+      flag: '🇪🇸',
+      name: 'Español',
+      langTitle: 'Seleccionar Idioma',
+      langSub: 'Elige el idioma en el que deseas jugar:',
+      ok: 'Aceptar',
+      levelFmt: (lvl) => `NIVEL ${lvl} / 1000`,
+      powerFmt: (p) => `POTENCIA: ${p}%`,
+      angleFmt: (a) => `ÁNGULO: ${a}°`,
+      holdLaunch: 'MANTÉN Y LANZA 🚀',
+      chargingLaunch: '¡SUELTA PARA LANZAR! 🔥',
+      flyingWait: 'PUDÚ VOLANDO... 🦌',
+      mapTitle: '🗺️ Viaje por el Sendero',
+      mapSub: 'Los niveles se desbloquean uno a uno (1 - 1000)',
+      backToGame: 'Volver al Juego',
+      lockedToast: '¡Primero debes completar el nivel actual!',
+      winTitle: '¡NIVEL COMPLETADO!',
+      winDesc: '¡Gran tiro! Listo para avanzar a la siguiente parada del sendero.',
+      nextLevel: 'Siguiente Nivel ▶',
+      retryLevel: 'Jugar de Nuevo 🔄',
+      failTitle: '¡EL CASTILLO RESISTIÓ!',
+      failDesc: (h) => `¡Perdiste 1 vida! Vidas restantes: ${h} ❤️`,
+      tryAgainBtn: (h) => `Reintentar (${h} ❤️)`,
+      noHeartsTitle: '¡SIN VIDAS!',
+      noHeartsDesc: 'Mira un anuncio con recompensa para recargar tus 5 vidas y continuar.',
+      watchRewardedBtn: '🎬 Ver Anuncio (+5 ❤️ Vidas)',
+      mapBtn: '🗺️ Mapa del Sendero',
+      adRewardTitle: 'ANUNCIO CON RECOMPENSA',
+      adRewardDesc: 'Recargando tus 5 vidas, por favor espera...',
+      adInterTitle: 'PAUSA CADA 10 NIVELES',
+      adInterDesc: 'Tu viaje por el sendero continúa...',
+      adContinueBtn: '✕ Cerrar Anuncio y Seguir ▶',
+      heartsRefilled: '¡5 Vidas Recargadas! ❤️❤️❤️❤️❤️',
+      heartsFullToast: '¡Tus vidas ya están llenas! (5/5 ❤️)',
+      tapAbilityToast: '¡Toca en el aire para Poder Especial! ⚡',
+      tntHitToast: '💥 ¡TNT Explotó! -1 ❤️ Vida Perdida!',
+      finaleTitle: 'NIVEL 1000 • ¡GRAN REENCUENTRO!',
+      finaleText: '¡El bebé Pudú y sus amigos superaron 1000 fortalezas y volvieron con su familia!',
+      replayAll: 'Jugar desde el Nivel 1'
+    },
+    de: {
+      flag: '🇩🇪',
+      name: 'Deutsch',
+      langTitle: 'Sprache Wählen',
+      langSub: 'Wähle deine gewünschte Spielsprache:',
+      ok: 'Bestätigen',
+      levelFmt: (lvl) => `LEVEL ${lvl} / 1000`,
+      powerFmt: (p) => `KRAFT: ${p}%`,
+      angleFmt: (a) => `WINKEL: ${a}°`,
+      holdLaunch: 'HALTEN & ABSCHIESSEN 🚀',
+      chargingLaunch: 'LOSLASSEN ZUM START! 🔥',
+      flyingWait: 'PUDU FLIEGT... 🦌',
+      mapTitle: '🗺️ Pfad-Reise',
+      mapSub: 'Level werden nacheinander freigeschaltet (1 - 1000)',
+      backToGame: 'Zurück zum Spiel',
+      lockedToast: 'Schließe zuerst das aktuelle Level ab!',
+      winTitle: 'LEVEL GESCHAFFT!',
+      winDesc: 'Toller Schuss! Bereit für die nächste Station auf dem Pfad.',
+      nextLevel: 'Nächstes Level ▶',
+      retryLevel: 'Nochmal spielen 🔄',
+      failTitle: 'BURG NICHT ZERSTÖRT!',
+      failDesc: (h) => `1 Herz verloren! Verbleibende Herzen: ${h} ❤️`,
+      tryAgainBtn: (h) => `Nochmal (${h} ❤️)`,
+      noHeartsTitle: 'KEINE HERZEN MEHR!',
+      noHeartsDesc: 'Sieh dir eine kurze Werbung an, um alle 5 Herzen sofort aufzufüllen.',
+      watchRewardedBtn: '🎬 Werbung ansehen (+5 ❤️)',
+      mapBtn: '🗺️ Pfad-Karte',
+      adRewardTitle: 'BELOHNUNGSWERBUNG',
+      adRewardDesc: 'Deine 5 Herzen werden aufgefüllt, bitte warten...',
+      adInterTitle: '10-LEVEL-PAUSE',
+      adInterDesc: 'Deine Pfad-Reise geht gleich weiter...',
+      adContinueBtn: '✕ Werbung schließen & Weiter ▶',
+      heartsRefilled: '5 Herzen aufgefüllt! ❤️❤️❤️❤️❤️',
+      heartsFullToast: 'Deine Herzen sind bereits voll! (5/5 ❤️)',
+      tapAbilityToast: 'In der Luft tippen für Spezialkraft! ⚡',
+      tntHitToast: '💥 TNT Explodiert! -1 ❤️ Herz verloren!',
+      finaleTitle: 'LEVEL 1000 • GROSSES WIEDERSEHEN!',
+      finaleText: 'Baby-Pudu und seine Freunde haben 1000 Festungen bezwungen und ihre Familie gefunden!',
+      replayAll: 'Von vorne spielen (Level 1)'
+    }
+  };
+
+  let currentLang = localStorage.getItem('pudu_lang') || 'tr';
+  if (!I18N[currentLang]) currentLang = 'tr';
+
+  function t() {
+    return I18N[currentLang];
+  }
+
+  function applyLanguage() {
+    const L = t();
+    document.documentElement.lang = currentLang;
+    document.getElementById('btnLang').textContent = L.flag;
+    document.getElementById('langModalTitle').textContent = L.langTitle;
+    document.getElementById('langModalSub').textContent = L.langSub;
+    document.getElementById('btnCloseLang').textContent = L.ok;
+    document.getElementById('mapTitle').textContent = L.mapTitle;
+    document.getElementById('mapSubtitle').textContent = L.mapSub;
+    document.getElementById('btnCloseMap').textContent = L.backToGame;
+    document.getElementById('noHeartsTitle').textContent = L.noHeartsTitle;
+    document.getElementById('noHeartsDesc').textContent = L.noHeartsDesc;
+    document.getElementById('btnWatchRewarded').textContent = L.watchRewardedBtn;
+    document.getElementById('btnBackToMapFromHearts').textContent = L.mapBtn;
+    document.getElementById('finaleTitle').textContent = L.finaleTitle;
+    document.getElementById('finaleText').textContent = L.finaleText;
+    document.getElementById('btnReplayFromFinale').textContent = L.replayAll;
+
+    document.querySelectorAll('.lang-option').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === currentLang);
+    });
+
+    updateHudTexts();
+  }
+
+  /* =========================================================
+     2. SES SENTEZLEYİCİ (KUZU / KOYUN MELEMESİ + ZAFER FANFARI)
+  ========================================================= */
+  let audioCtx = null;
+  function ensureAudio() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playLambBleat(pitchMult = 1.0) {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const dur = 0.62;
+
+      const osc = audioCtx.createOscillator();
+      const vibrato = audioCtx.createOscillator();
+      const vibGain = audioCtx.createGain();
+      const f1 = audioCtx.createBiquadFilter();
+      const f2 = audioCtx.createBiquadFilter();
+      const master = audioCtx.createGain();
+
+      osc.type = 'sawtooth';
+      const baseF = 295 * pitchMult;
+      osc.frequency.setValueAtTime(baseF * 0.88, now);
+      osc.frequency.linearRampToValueAtTime(baseF * 1.12, now + 0.14);
+      osc.frequency.exponentialRampToValueAtTime(baseF * 0.84, now + dur);
+
+      vibrato.type = 'sine';
+      vibrato.frequency.setValueAtTime(14.5, now);
+      vibGain.gain.setValueAtTime(18 * pitchMult, now);
+
+      f1.type = 'bandpass';
+      f1.frequency.setValueAtTime(920, now);
+      f1.Q.setValueAtTime(3.2, now);
+
+      f2.type = 'bandpass';
+      f2.frequency.setValueAtTime(2150, now);
+      f2.Q.setValueAtTime(4.0, now);
+
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.linearRampToValueAtTime(0.24, now + 0.06);
+      master.gain.setValueAtTime(0.22, now + dur - 0.15);
+      master.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      vibrato.connect(vibGain);
+      vibGain.connect(osc.frequency);
+      osc.connect(f1);
+      osc.connect(f2);
+      f1.connect(master);
+      f2.connect(master);
+      master.connect(audioCtx.destination);
+
+      osc.start(now);
+      vibrato.start(now);
+      osc.stop(now + dur + 0.02);
+      vibrato.stop(now + dur + 0.02);
+    } catch (e) {}
+  }
+
+  function playHitSound(freq = 180, dur = 0.12) {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(45, now + dur);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur);
+    } catch (e) {}
+  }
+
+  function playWinFanfare() {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        const now = audioCtx.currentTime + idx * 0.1;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(n, now);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function playExplosionSound() {
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const bufferSize = audioCtx.sampleRate * 0.45;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, now);
+      filter.frequency.exponentialRampToValueAtTime(55, now + 0.45);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.35, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(now);
+    } catch (e) {}
+  }
+
+  /* =========================================================
+     3. REKLAM YÖNETİCİSİ (ANDROID ADMOB KÖPRÜSÜ + SİMÜLATÖR)
+  ========================================================= */
+  let adCallback = null;
+  let adInterval = null;
+
+  window.onAdRewardEarned = function(type) {
+    closeModal('adSimModal');
+    if (type === 'refill_hearts') {
+      hearts = 5;
+      saveState();
+      updateHudTexts();
+      showToast(t().heartsRefilled);
+      closeModal('outOfHeartsModal');
+      loadLevel(currentLevel);
+    }
+  };
+
+  window.onAdFailed = function() {
+    closeModal('adSimModal');
+  };
+
+  window.onInterstitialClosed = function() {
+    closeModal('adSimModal');
+    if (typeof adCallback === 'function') {
+      const cb = adCallback;
+      adCallback = null;
+      cb();
+    }
+  };
+
+  const GameAdManager = {
+    showRewardedAd(rewardType) {
+      if (window.AndroidAdBridge && typeof window.AndroidAdBridge.showRewardedAd === 'function') {
+        window.AndroidAdBridge.showRewardedAd(rewardType);
+        return;
+      }
+      this._runSimAd(t().adRewardTitle, t().adRewardDesc, 10, () => {
+        window.onAdRewardEarned(rewardType);
+      });
+    },
+    showInterstitialAd(onDone) {
+      adCallback = onDone;
+      if (window.AndroidAdBridge && typeof window.AndroidAdBridge.showInterstitialAd === 'function') {
+        window.AndroidAdBridge.showInterstitialAd();
+        return;
+      }
+      this._runSimAd(t().adInterTitle, t().adInterDesc, 5, () => {
+        window.onInterstitialClosed();
+      });
+    },
+    _runSimAd(title, desc, seconds, onComplete) {
+      clearInterval(adInterval);
+      document.getElementById('adSimTitle').textContent = title;
+      document.getElementById('adSimDesc').textContent = desc;
+      const timerEl = document.getElementById('adTimerText');
+      const finishBtn = document.getElementById('btnFinishAd');
+      finishBtn.style.display = 'none';
+      finishBtn.textContent = t().adContinueBtn;
+
+      let rem = seconds;
+      timerEl.textContent = rem + 's';
+      openModal('adSimModal');
+
+      adInterval = setInterval(() => {
+        rem--;
+        if (rem > 0) {
+          timerEl.textContent = rem + 's';
+        } else {
+          clearInterval(adInterval);
+          timerEl.textContent = '✓';
+          finishBtn.style.display = 'block';
+          finishBtn.onclick = () => {
+            finishBtn.onclick = null;
+            onComplete();
+          };
+        }
+      }, 1000);
+    }
+  };
+
+  /* =========================================================
+     4. KAYIT DURUMU VE MODAL YARDIMCILARI
+  ========================================================= */
+  let unlockedLevel = parseInt(localStorage.getItem('pudu_unlocked') || '1', 10);
+  let currentLevel = parseInt(localStorage.getItem('pudu_current') || '1', 10);
+  let hearts = parseInt(localStorage.getItem('pudu_hearts') || '5', 10);
+  let levelStars = JSON.parse(localStorage.getItem('pudu_stars') || '{}');
+
+  if (unlockedLevel < 1) unlockedLevel = 1;
+  if (unlockedLevel > 1000) unlockedLevel = 1000;
+  if (currentLevel < 1 || currentLevel > unlockedLevel) currentLevel = unlockedLevel;
+  if (isNaN(hearts) || hearts < 0) hearts = 5;
+  if (hearts > 5) hearts = 5;
+
+  function saveState() {
+    localStorage.setItem('pudu_unlocked', String(unlockedLevel));
+    localStorage.setItem('pudu_current', String(currentLevel));
+    localStorage.setItem('pudu_hearts', String(hearts));
+    localStorage.setItem('pudu_stars', JSON.stringify(levelStars));
+  }
+
+  function openModal(id) {
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toastMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  /* =========================================================
+     5. MATTER.JS FİZİK MOTORU & UZAKLAŞTIRILMIŞ SAHA (1.55x)
+  ========================================================= */
+  const { Engine, World, Bodies, Body, Events, Sleeping } = Matter;
+  const engine = Engine.create({ enableSleeping: true });
+  engine.gravity.y = 0.65;
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // 1.55x uzak hedef mesafesi korunuyor (SLING_X=65 -> baseX=510)
+  const WORLD_W = 680;
+  const WORLD_H = 1140;
+  const GROUND_Y = 860;
+  const SLING_X = 65;
+  const SLING_Y = GROUND_Y - 58;
+
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+
+  function resizeCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    scale = Math.min(w / WORLD_W, h / WORLD_H);
+    offsetX = (w - WORLD_W * scale) / 2;
+    offsetY = (h - WORLD_H * scale) / 2;
+  }
+  window.addEventListener('resize', resizeCanvas);
+  resizeCanvas();
+
+  let gameState = 'READY'; // READY | CHARGING | FLYING | SETTLE | ENDED
+  let score = 0;
+  let chargePower = 0;
+  let chargeDir = 1;
+  // Varsayılan açı 14°: 4-5 yaş çocuk ekrana dokunup bıraktığında bile tam kaleyi vurur!
+  let aimAngleDeg = 14;
+  let dragStartY = 0;
+  let startAngleOnDrag = 14;
+
+  let puduRoster = [];
+  let activePudu = null;
+  let extraClones = [];
+  let specialUsed = false;
+  let blocks = [];
+  let enemies = [];
+  let particles = [];
+  let floatingTexts = [];
+  let clouds = [
+    { x: 90, y: 150, s: 1.0, v: 0.14 },
+    { x: 340, y: 110, s: 1.25, v: 0.10 },
+    { x: 560, y: 185, s: 0.85, v: 0.17 }
+  ];
+  let screenShake = 0;
+  let flightWatchdog = 0;
+  let towerAwake = false;
+  let animTick = 0;
+
+  const PUDU_TYPES = {
+    classic: { color: '#9a5b25', belly: '#fde68a', r: 18, icon: '🦌', pitch: 1.15 },
+    gold:    { color: '#eab308', belly: '#fef9c3', r: 17, icon: '⚡', pitch: 1.32 },
+    triple:  { color: '#0284c7', belly: '#e0f2fe', r: 17, icon: '❄️', pitch: 1.45 },
+    bomb:    { color: '#334155', belly: '#94a3b8', r: 20, icon: '💣', pitch: 0.85 }
+  };
+
+  function calcLaunchSpeed(powerPct) {
+    return 22.0 + (powerPct / 100) * 19.5;
+  }
+
+  function wakeCastle() {
+    if (towerAwake) return;
+    towerAwake = true;
+    blocks.forEach(b => { if (!b.gameData.dead) Sleeping.set(b, false); });
+    enemies.forEach(e => { if (!e.gameData.dead) Sleeping.set(e, false); });
+  }
+
+  function updateHudTexts() {
+    const L = t();
+    document.getElementById('heartsCount').textContent = hearts;
+    document.getElementById('levelTitle').textContent = L.levelFmt(currentLevel);
+    document.getElementById('scoreText').textContent = score.toLocaleString();
+    document.getElementById('lblPower').textContent = L.powerFmt(Math.round(chargePower));
+    document.getElementById('lblAngle').textContent = L.angleFmt(Math.round(aimAngleDeg));
+
+    const btn = document.getElementById('launchBtn');
+    if (gameState === 'CHARGING') {
+      btn.textContent = L.chargingLaunch;
+      btn.classList.add('charging');
+    } else if (gameState === 'FLYING' || gameState === 'SETTLE') {
+      btn.textContent = L.flyingWait;
+      btn.classList.remove('charging');
+    } else {
+      btn.textContent = L.holdLaunch;
+      btn.classList.remove('charging');
+    }
+
+    const qBar = document.getElementById('puduQueueBar');
+    qBar.innerHTML = '';
+    puduRoster.forEach(type => {
+      const chip = document.createElement('div');
+      chip.className = 'pudu-chip';
+      chip.style.background = PUDU_TYPES[type].color;
+      chip.textContent = PUDU_TYPES[type].icon;
+      qBar.appendChild(chip);
+    });
+  }
+
+  /* =========================================================
+     6. 1000 KADEMELİ BÖLÜM OLUŞTURUCU
+        - 1..500: Kolay, akıcı, çocuk dostu (Easy)
+        - 501..1000: Dengeli Orta (Medium) — Her bölüm %100 geçilebilir!
+  ========================================================= */
+  function getBiome(lvl) {
+    const idx = Math.floor((lvl - 1) / 100) % 5;
+    const themes = [
+      { skyTop: '#38bdf8', skyBot: '#bae6fd', hillFar: '#86efac', hill: '#4ade80', ground: '#16a34a', dirt: '#78350f' },
+      { skyTop: '#fb923c', skyBot: '#fef08a', hillFar: '#fcd34d', hill: '#f59e0b', ground: '#d97706', dirt: '#713f12' },
+      { skyTop: '#1e3a8a', skyBot: '#60a5fa', hillFar: '#bfdbfe', hill: '#93c5fd', ground: '#e0f2fe', dirt: '#334155' },
+      { skyTop: '#312e81', skyBot: '#6366f1', hillFar: '#818cf8', hill: '#4338ca', ground: '#3730a3', dirt: '#1e1b4b' },
+      { skyTop: '#065f46', skyBot: '#6ee7b7', hillFar: '#6ee7b7', hill: '#10b981', ground: '#047857', dirt: '#451a03' }
+    ];
+    return themes[idx];
+  }
+
+  function loadLevel(lvl) {
+    if (hearts <= 0) {
+      openModal('outOfHeartsModal');
+      return;
+    }
+
+    World.clear(engine.world, false);
+    blocks = [];
+    enemies = [];
+    particles = [];
+    floatingTexts = [];
+    extraClones = [];
+    activePudu = null;
+    specialUsed = false;
+    towerAwake = false;
+    screenShake = 0;
+    score = 0;
+    chargePower = 0;
+    aimAngleDeg = 14;
+    gameState = 'READY';
+    document.getElementById('pesFill').style.width = '0%';
+
+    const ground = Bodies.rectangle(WORLD_W / 2, GROUND_Y + 60, WORLD_W * 2, 120, {
+      isStatic: true,
+      friction: 0.95,
+      restitution: 0,
+      label: 'ground'
+    });
+    const rightWall = Bodies.rectangle(WORLD_W + 35, WORLD_H / 2, 70, WORLD_H, {
+      isStatic: true,
+      label: 'wall'
+    });
+    World.add(engine.world, [ground, rightWall]);
+
+    // 4-5 yaş çocukların da rahatça kazanabilmesi için bol Pudu (4 adet, Boss bölümlerde 5 adet)
+    puduRoster = ['classic', 'gold'];
+    if (lvl >= 2) puduRoster.push('triple');
+    else puduRoster.push('classic');
+    if (lvl >= 3) puduRoster.push('bomb');
+    else puduRoster.push('gold');
+    if (lvl % 10 === 0 || lvl === 1000) puduRoster.push('bomb');
+
+    const isHarderTier = lvl > 500;
+    const cols = lvl === 1 ? 2 : (lvl <= 10 ? 3 : (isHarderTier && lvl % 3 === 0 ? 4 : 3));
+    const floors = lvl <= 3 ? 1 : (lvl <= 15 ? 2 : (isHarderTier ? Math.min(4, 2 + (lvl % 3)) : Math.min(3, 2 + (lvl % 2))));
+    const baseX = 510;
+    const colSpacing = 38;
+    const colW = 15;
+    const colH = 54;
+    const beamH = 13;
+    const floorStep = colH + beamH;
+
+    // TNT sadece 6. bölümden sonra ve çift bölümlerde kalenin önünde yer alır (çarpınca -1 can)
+    if (lvl >= 6 && lvl % 2 === 0) {
+      addBlock(baseX - 42, GROUND_Y - 16, 28, 30, 'tnt', isHarderTier);
+    }
+
+    for (let f = 0; f < floors; f++) {
+      const floorBaseY = GROUND_Y - f * floorStep;
+      const colCenterY = floorBaseY - colH / 2;
+      const beamCenterY = floorBaseY - colH - beamH / 2;
+
+      for (let c = 0; c <= cols; c++) {
+        const bx = baseX + c * colSpacing;
+        let mat = 'wood';
+        if (!isHarderTier) {
+          // 1..500 arası: Kolay ve kırılabilir buz & ahşap ağırlıklı; taş sadece 25. bölümden sonra seyrek
+          if ((lvl + c + f) % 2 === 0) mat = 'ice';
+          else if (lvl >= 25 && c === cols && f === 0 && lvl % 4 === 0) mat = 'stone';
+          else mat = 'wood';
+        } else {
+          // 501..1000 arası: Dengeli Orta (Medium) — kırılabilir taş, ahşap ve buz karışımı
+          if (c === 0 && f === 0 && lvl % 2 === 0) mat = 'stone';
+          else if ((lvl + c) % 3 === 0) mat = 'ice';
+          else mat = 'wood';
+        }
+        addBlock(bx, colCenterY, colW, colH, mat, isHarderTier);
+      }
+
+      const spanW = cols * colSpacing + colW + 4;
+      const midX = baseX + (cols * colSpacing) / 2;
+      const beamMat = (isHarderTier && f === 0 && lvl % 3 === 0) ? 'stone' : 'wood';
+      addBlock(midX, beamCenterY, spanW, beamH, beamMat, isHarderTier);
+
+      if (f < floors - 1 || cols <= 3) {
+        const ex = baseX + ((f % cols) + 0.5) * colSpacing;
+        const isArmored = isHarderTier && (f === 0 || lvl % 4 === 0);
+        const isKing = (lvl % 10 === 0 || lvl === 1000) && f === floors - 1;
+        const kind = isKing ? 'king' : (isArmored ? 'armor' : 'normal');
+        const enemyR = kind === 'king' ? 18 : 15;
+        addEnemy(ex, floorBaseY - enemyR, kind, isHarderTier);
+      }
+    }
+
+    if (enemies.length === 0) {
+      addEnemy(baseX + colSpacing, GROUND_Y - 15, 'normal', isHarderTier);
+    }
+
+    prepareNextPudu();
+    updateHudTexts();
+  }
+
+  function addBlock(x, y, w, h, mat, isHarderTier) {
+    // 1..500: Tek vuruşta kırılan tatmin edici HP; 501..1000: Orta HP (asla kırılmaz değil!)
+    const props = isHarderTier ? {
+      ice:   { hp: 35,  density: 0.0012, restitution: 0.0, friction: 0.9,  color: '#7dd3fc', border: '#0284c7' },
+      wood:  { hp: 65,  density: 0.0020, restitution: 0.0, friction: 0.95, color: '#d97706', border: '#78350f' },
+      stone: { hp: 115, density: 0.0036, restitution: 0.0, friction: 0.98, color: '#94a3b8', border: '#334155' },
+      tnt:   { hp: 14,  density: 0.0018, restitution: 0.0, friction: 0.95, color: '#ef4444', border: '#7f1d1d' }
+    }[mat] : {
+      ice:   { hp: 24,  density: 0.0010, restitution: 0.0, friction: 0.9,  color: '#7dd3fc', border: '#0284c7' },
+      wood:  { hp: 44,  density: 0.0017, restitution: 0.0, friction: 0.95, color: '#d97706', border: '#78350f' },
+      stone: { hp: 82,  density: 0.0030, restitution: 0.0, friction: 0.98, color: '#94a3b8', border: '#334155' },
+      tnt:   { hp: 14,  density: 0.0018, restitution: 0.0, friction: 0.95, color: '#ef4444', border: '#7f1d1d' }
+    }[mat];
+
+    const body = Bodies.rectangle(x, y, w, h, {
+      density: props.density,
+      restitution: props.restitution,
+      friction: props.friction,
+      frictionStatic: 2.5,
+      slop: 0.01,
+      label: 'block'
+    });
+    body.gameData = { mat, hp: props.hp, maxHp: props.hp, w, h, color: props.color, border: props.border, dead: false };
+    Sleeping.set(body, true); // Vurulana kadar kule milim kıpırdamaz!
+    blocks.push(body);
+    World.add(engine.world, body);
+  }
+
+  function addEnemy(x, y, kind, isHarderTier) {
+    const hp = isHarderTier
+      ? (kind === 'king' ? 95 : (kind === 'armor' ? 58 : 30))
+      : (kind === 'king' ? 68 : (kind === 'armor' ? 40 : 22));
+    const r = kind === 'king' ? 18 : 15;
+    const body = Bodies.circle(x, y, r, {
+      density: 0.0022,
+      restitution: 0.05,
+      friction: 0.95,
+      frictionStatic: 2.5,
+      slop: 0.01,
+      label: 'enemy'
+    });
+    body.gameData = { kind, hp, maxHp: hp, r, dead: false };
+    Sleeping.set(body, true);
+    enemies.push(body);
+    World.add(engine.world, body);
+  }
+
+  function prepareNextPudu() {
+    if (puduRoster.length === 0) {
+      activePudu = null;
+      return;
+    }
+    const type = puduRoster.shift();
+    const spec = PUDU_TYPES[type];
+    const body = Bodies.circle(SLING_X, SLING_Y, spec.r, {
+      isStatic: true,
+      density: type === 'bomb' ? 0.0055 : 0.0040,
+      restitution: 0.35,
+      friction: 0.45,
+      label: 'pudu'
+    });
+    body.puduType = type;
+    activePudu = body;
+    specialUsed = false;
+    World.add(engine.world, body);
+    updateHudTexts();
+  }
+
+  /* =========================================================
+     7. PES TARZI BASILI TUTMA, FIRLATMA VE HAVADA ÖZEL GÜÇ
+  ========================================================= */
+  let isPointerDown = false;
+
+  function startCharging(clientY) {
+    ensureAudio();
+    if (gameState === 'FLYING' && activePudu && !specialUsed) {
+      triggerMidAirSpecial();
+      return;
+    }
+    if (gameState !== 'READY' || !activePudu) return;
+    isPointerDown = true;
+    gameState = 'CHARGING';
+    chargePower = 30;
+    chargeDir = 1;
+    dragStartY = clientY;
+    startAngleOnDrag = aimAngleDeg;
+    updateHudTexts();
+  }
+
+  function updateChargingDrag(clientY) {
+    if (!isPointerDown || gameState !== 'CHARGING') return;
+    const deltaY = dragStartY - clientY;
+    aimAngleDeg = Math.max(-8, Math.min(50, startAngleOnDrag + deltaY * 0.2));
+    updateHudTexts();
+  }
+
+  function releaseAndLaunch() {
+    if (!isPointerDown || gameState !== 'CHARGING' || !activePudu) return;
+    isPointerDown = false;
+    gameState = 'FLYING';
+    flightWatchdog = 0;
+
+    const spec = PUDU_TYPES[activePudu.puduType];
+    playLambBleat(spec.pitch);
+
+    Body.setStatic(activePudu, false);
+    Sleeping.set(activePudu, false);
+    const rad = (aimAngleDeg * Math.PI) / 180;
+    const speed = calcLaunchSpeed(chargePower);
+    Body.setVelocity(activePudu, {
+      x: Math.cos(rad) * speed,
+      y: -Math.sin(rad) * speed
+    });
+    Body.setAngularVelocity(activePudu, 0.05);
+
+    if (activePudu.puduType !== 'classic') {
+      showToast(t().tapAbilityToast);
+    }
+    updateHudTexts();
+  }
+
+  function triggerMidAirSpecial() {
+    if (!activePudu || specialUsed) return;
+    specialUsed = true;
+    const type = activePudu.puduType;
+    const pos = activePudu.position;
+    const vel = activePudu.velocity;
+
+    if (type === 'gold') {
+      playLambBleat(1.45);
+      Body.setVelocity(activePudu, { x: vel.x * 1.55 + 9, y: vel.y * 0.35 });
+      spawnParticles(pos.x, pos.y, '#facc15', 16);
+      screenShake = 5;
+    } else if (type === 'triple') {
+      playLambBleat(1.55);
+      [-0.14, 0.14].forEach(offsetAngle => {
+        const clone = Bodies.circle(pos.x, pos.y, 14, {
+          density: 0.0036,
+          restitution: 0.35,
+          label: 'pudu'
+        });
+        clone.puduType = 'triple';
+        const spd = Math.hypot(vel.x, vel.y);
+        const ang = Math.atan2(vel.y, vel.x) + offsetAngle;
+        Body.setVelocity(clone, { x: Math.cos(ang) * spd, y: Math.sin(ang) * spd });
+        extraClones.push(clone);
+        World.add(engine.world, clone);
+      });
+      spawnParticles(pos.x, pos.y, '#38bdf8', 16);
+    } else if (type === 'bomb') {
+      wakeCastle();
+      triggerExplosion(pos.x, pos.y, 165, 190, false);
+    }
+  }
+
+  function triggerExplosion(x, y, radius, maxDmg, isTntHazard) {
+    wakeCastle();
+    playExplosionSound();
+    screenShake = 12;
+    spawnParticles(x, y, '#f97316', 28);
+    spawnParticles(x, y, '#fde047', 18);
+
+    // TNT patladığında oyuncu 1 can kaybeder!
+    if (isTntHazard) {
+      hearts = Math.max(0, hearts - 1);
+      saveState();
+      updateHudTexts();
+      showToast(t().tntHitToast);
+      addFloatingText(x, y - 24, '-1 ❤️', '#ef4444');
+
+      if (hearts <= 0) {
+        gameState = 'ENDED';
+        setTimeout(() => openModal('outOfHeartsModal'), 550);
+      }
+    }
+
+    blocks.forEach(b => {
+      if (b.gameData.dead) return;
+      const dx = b.position.x - x;
+      const dy = b.position.y - y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < radius) {
+        const factor = 1 - dist / radius;
+        damageBlock(b, maxDmg * factor, null);
+        Body.applyForce(b, b.position, {
+          x: (dx / (dist || 1)) * 0.06 * factor,
+          y: (dy / (dist || 1)) * 0.06 * factor - 0.025
+        });
+      }
+    });
+
+    enemies.forEach(e => {
+      if (e.gameData.dead) return;
+      const dx = e.position.x - x;
+      const dy = e.position.y - y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < radius) {
+        damageEnemy(e, maxDmg * (1 - dist / radius));
+      }
+    });
+  }
+
+  const launchBtn = document.getElementById('launchBtn');
+  launchBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    startCharging(e.clientY);
+  });
+
+  canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    startCharging(e.clientY);
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (isPointerDown) updateChargingDrag(e.clientY);
+  });
+
+  window.addEventListener('pointerup', () => {
+    if (isPointerDown) releaseAndLaunch();
+  });
+
+  window.addEventListener('pointercancel', () => {
+    if (isPointerDown) releaseAndLaunch();
+  });
+
+  /* =========================================================
+     8. ÇARPIŞMA, DELİP GEÇME (SMASH-THROUGH) VE HASAR MANTIĞI
+  ========================================================= */
+  Events.on(engine, 'collisionStart', (event) => {
+    event.pairs.forEach(pair => {
+      const a = pair.bodyA;
+      const b = pair.bodyB;
+
+      let puduBody = null;
+      if (a.label === 'pudu') puduBody = a;
+      else if (b.label === 'pudu') puduBody = b;
+
+      if (puduBody) {
+        const other = puduBody === a ? b : a;
+        if (other.label === 'block' || other.label === 'enemy') {
+          wakeCastle();
+        }
+      }
+
+      const speedA = a.speed || 0;
+      const speedB = b.speed || 0;
+      const impact = speedA + speedB;
+      if (impact < 1.8) return;
+
+      // Pudu çarpmalarında güçlü kırma hasarı + enkaz delip geçme momentumu
+      const dmg = puduBody ? Math.max(85, impact * 13.5) : impact * 7.5;
+
+      [a, b].forEach(body => {
+        if (body.label === 'block' && body.gameData && !body.gameData.dead) {
+          damageBlock(body, dmg, puduBody);
+        } else if (body.label === 'enemy' && body.gameData && !body.gameData.dead) {
+          damageEnemy(body, dmg * 1.35);
+        }
+      });
+    });
+  });
+
+  function damageBlock(body, dmg, attackerPudu) {
+    const d = body.gameData;
+    if (d.dead) return;
+    d.hp -= dmg;
+    if (d.hp <= 0) {
+      d.dead = true;
+      World.remove(engine.world, body);
+      spawnParticles(body.position.x, body.position.y, d.color, 12);
+      screenShake = Math.max(screenShake, 4);
+
+      // Pudu bloğu kırdığında hızının %72'sini koruyarak arkadaki düşmanlara dalmaya devam eder
+      if (attackerPudu && !attackerPudu.isStatic) {
+        const v = attackerPudu.velocity;
+        Body.setVelocity(attackerPudu, { x: v.x * 0.72, y: v.y * 0.72 });
+      }
+
+      if (d.mat === 'tnt') {
+        triggerExplosion(body.position.x, body.position.y, 145, 150, true);
+      } else {
+        score += 150;
+        addFloatingText(body.position.x, body.position.y - 10, '+150', '#fef08a');
+        updateHudTexts();
+        playHitSound(d.mat === 'ice' ? 420 : 195, 0.11);
+      }
+    } else {
+      playHitSound(150, 0.08);
+    }
+  }
+
+  function damageEnemy(body, dmg) {
+    const d = body.gameData;
+    if (d.dead) return;
+    d.hp -= dmg;
+    if (d.hp <= 0) {
+      d.dead = true;
+      World.remove(engine.world, body);
+      spawnParticles(body.position.x, body.position.y, '#4ade80', 18);
+      screenShake = Math.max(screenShake, 6);
+      const pts = d.kind === 'king' ? 1500 : 600;
+      score += pts;
+      addFloatingText(body.position.x, body.position.y - 16, `+${pts}`, '#4ade80');
+      playHitSound(360, 0.16);
+      updateHudTexts();
+    }
+  }
+
+  function addFloatingText(x, y, text, color) {
+    floatingTexts.push({ x, y, text, color, life: 1.0 });
+  }
+
+  function spawnParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.5 + Math.random() * 4.8;
+      particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.6,
+        r: 3 + Math.random() * 4.5,
+        color,
+        life: 1.0
+      });
+    }
+  }
+
+  /* =========================================================
+     9. OYUN DÖNGÜSÜ, TUR KONTROLÜ VE BÖLÜM SONU
+  ========================================================= */
+  function stepGame() {
+    animTick++;
+    Engine.update(engine, 1000 / 60);
+
+    clouds.forEach(c => {
+      c.x += c.v;
+      if (c.x > WORLD_W + 90) c.x = -90;
+    });
+
+    if (screenShake > 0) {
+      screenShake *= 0.85;
+      if (screenShake < 0.2) screenShake = 0;
+    }
+
+    if (gameState === 'CHARGING') {
+      chargePower += chargeDir * 2.1;
+      if (chargePower >= 100) { chargePower = 100; chargeDir = -1; }
+      if (chargePower <= 20)  { chargePower = 20;  chargeDir = 1; }
+      document.getElementById('pesFill').style.width = chargePower + '%';
+      document.getElementById('lblPower').textContent = t().powerFmt(Math.round(chargePower));
+    }
+
+    if (gameState === 'FLYING' && activePudu) {
+      flightWatchdog++;
+      const spd = activePudu.speed;
+      const out = activePudu.position.x > WORLD_W + 50 || activePudu.position.x < -50 || activePudu.position.y > WORLD_H + 50;
+      const aliveEnemiesCount = enemies.filter(e => !e.gameData.dead).length;
+      if (aliveEnemiesCount === 0 && flightWatchdog > 25) {
+        gameState = 'SETTLE';
+        setTimeout(evaluateTurnEnd, 550);
+      } else if ((spd < 0.4 && flightWatchdog > 55) || out || flightWatchdog > 310) {
+        gameState = 'SETTLE';
+        setTimeout(evaluateTurnEnd, 600);
+      }
+    }
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.15;
+      p.life -= 0.03;
+      if (p.life <= 0) particles.splice(i, 1);
+    }
+
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y -= 1.1;
+      ft.life -= 0.024;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    renderScene();
+    requestAnimationFrame(stepGame);
+  }
+
+  function evaluateTurnEnd() {
+    if (gameState === 'ENDED') return;
+    if (hearts <= 0) {
+      gameState = 'ENDED';
+      openModal('outOfHeartsModal');
+      return;
+    }
+
+    const aliveEnemies = enemies.filter(e => !e.gameData.dead);
+    if (aliveEnemies.length === 0) {
+      gameState = 'ENDED';
+      playWinFanfare();
+      const bonus = puduRoster.length * 500;
+      score += bonus;
+      updateHudTexts();
+
+      const starsEarned = puduRoster.length >= 2 ? 3 : (puduRoster.length === 1 ? 2 : 1);
+      if (!levelStars[currentLevel] || levelStars[currentLevel] < starsEarned) {
+        levelStars[currentLevel] = starsEarned;
+      }
+      if (currentLevel === unlockedLevel && unlockedLevel < 1000) {
+        unlockedLevel++;
+      }
+      saveState();
+
+      if (currentLevel === 1000) {
+        startGrandFinaleCutscene();
+        return;
+      }
+
+      const L = t();
+      document.getElementById('resultEmoji').textContent = '🏆';
+      document.getElementById('resultTitle').textContent = L.winTitle;
+      document.getElementById('resultStars').textContent = '⭐'.repeat(starsEarned);
+      document.getElementById('resultDesc').textContent = L.winDesc;
+      const primBtn = document.getElementById('btnResultPrimary');
+      primBtn.textContent = L.nextLevel;
+      primBtn.onclick = () => {
+        closeModal('resultModal');
+        const finishedLvl = currentLevel;
+        currentLevel++;
+        saveState();
+        if (finishedLvl % 10 === 0) {
+          GameAdManager.showInterstitialAd(() => loadLevel(currentLevel));
+        } else {
+          loadLevel(currentLevel);
+        }
+      };
+      document.getElementById('btnResultRetry').textContent = L.retryLevel;
+      document.getElementById('btnResultRetry').onclick = () => {
+        closeModal('resultModal');
+        loadLevel(currentLevel);
+      };
+      openModal('resultModal');
+      return;
+    }
+
+    if (puduRoster.length > 0) {
+      if (activePudu) World.remove(engine.world, activePudu);
+      extraClones.forEach(c => World.remove(engine.world, c));
+      extraClones = [];
+      chargePower = 0;
+      document.getElementById('pesFill').style.width = '0%';
+      gameState = 'READY';
+      prepareNextPudu();
+      return;
+    }
+
+    gameState = 'ENDED';
+    hearts = Math.max(0, hearts - 1);
+    saveState();
+    updateHudTexts();
+
+    if (hearts <= 0) {
+      openModal('outOfHeartsModal');
+    } else {
+      const L = t();
+      document.getElementById('resultEmoji').textContent = '💔';
+      document.getElementById('resultTitle').textContent = L.failTitle;
+      document.getElementById('resultStars').textContent = '❤️'.repeat(hearts);
+      document.getElementById('resultDesc').textContent = L.failDesc(hearts);
+      const primBtn = document.getElementById('btnResultPrimary');
+      primBtn.textContent = L.tryAgainBtn(hearts);
+      primBtn.onclick = () => {
+        closeModal('resultModal');
+        loadLevel(currentLevel);
+      };
+      document.getElementById('btnResultRetry').textContent = L.mapBtn;
+      document.getElementById('btnResultRetry').onclick = () => {
+        closeModal('resultModal');
+        openTrailMap();
+      };
+      openModal('resultModal');
+    }
+  }
+
+  /* =========================================================
+     10. ÇİZİM MOTORU (SAPAN LASTİĞİ, BULUTLAR, DOKULU BLOKLAR)
+  ========================================================= */
+  function renderScene() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const biome = getBiome(currentLevel);
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, h);
+    skyGrad.addColorStop(0, biome.skyTop);
+    skyGrad.addColorStop(1, biome.skyBot);
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    const shakeX = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
+    const shakeY = screenShake > 0 ? (Math.random() - 0.5) * screenShake : 0;
+    ctx.translate(offsetX + shakeX, offsetY + shakeY);
+    ctx.scale(scale, scale);
+
+    // Yumuşak Hareketli Bulutlar
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    clouds.forEach(c => {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 24 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 22 * c.s, c.y - 8 * c.s, 28 * c.s, 0, Math.PI * 2);
+      ctx.arc(c.x + 46 * c.s, c.y, 22 * c.s, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Uzak Tepeler (Derinlik Katmanı)
+    ctx.fillStyle = biome.hillFar;
+    ctx.beginPath();
+    ctx.moveTo(-200, GROUND_Y);
+    ctx.quadraticCurveTo(120, GROUND_Y - 140, 360, GROUND_Y);
+    ctx.quadraticCurveTo(560, GROUND_Y - 125, 900, GROUND_Y);
+    ctx.fill();
+
+    // Ön Tepeler
+    ctx.fillStyle = biome.hill;
+    ctx.beginPath();
+    ctx.moveTo(-200, GROUND_Y);
+    ctx.quadraticCurveTo(180, GROUND_Y - 95, 420, GROUND_Y);
+    ctx.quadraticCurveTo(600, GROUND_Y - 78, 900, GROUND_Y);
+    ctx.fill();
+
+    // Zemin ve Toprak
+    ctx.fillStyle = biome.ground;
+    ctx.fillRect(-200, GROUND_Y, WORLD_W + 400, 28);
+    ctx.fillStyle = biome.dirt;
+    ctx.fillRect(-200, GROUND_Y + 28, WORLD_W + 400, 340);
+
+    // Pudu Görsel Çekim Pozisyonu (Şarj edilirken hafif geri çekilir)
+    const pullBack = gameState === 'CHARGING' ? (chargePower / 100) * 18 : 0;
+    const radAim = (aimAngleDeg * Math.PI) / 180;
+    const slingPuduX = SLING_X - Math.cos(radAim) * pullBack;
+    const slingPuduY = SLING_Y + Math.sin(radAim) * pullBack;
+
+    // Sapan Arka Çatal & Arka Lastik
+    ctx.strokeStyle = '#3b1d04';
+    ctx.lineWidth = 4;
+    if ((gameState === 'READY' || gameState === 'CHARGING') && activePudu) {
+      ctx.beginPath();
+      ctx.moveTo(SLING_X + 12, SLING_Y - 8);
+      ctx.lineTo(slingPuduX, slingPuduY);
+      ctx.stroke();
+    }
+
+    // Sapan Gövdesi
+    ctx.strokeStyle = '#5c2d0c';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(SLING_X, GROUND_Y);
+    ctx.lineTo(SLING_X, SLING_Y + 14);
+    ctx.lineTo(SLING_X - 13, SLING_Y - 10);
+    ctx.moveTo(SLING_X, SLING_Y + 14);
+    ctx.lineTo(SLING_X + 13, SLING_Y - 10);
+    ctx.stroke();
+
+    // Birebir Matter.js Adımlı Nişan Yörüngesi
+    if ((gameState === 'READY' || gameState === 'CHARGING') && activePudu) {
+      const previewPower = gameState === 'CHARGING' ? chargePower : 72;
+      const spd = calcLaunchSpeed(previewPower);
+      let vx = Math.cos(radAim) * spd;
+      let vy = -Math.sin(radAim) * spd;
+      let px = SLING_X;
+      let py = SLING_Y;
+      const gravStep = engine.gravity.y * 0.001 * (1000 / 60) * (1000 / 60);
+
+      for (let step = 1; step <= 32; step++) {
+        px += vx;
+        py += vy;
+        vx *= 0.99;
+        vy = vy * 0.99 + gravStep;
+        if (py > GROUND_Y) break;
+        if (step % 2 === 0) {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(2.6, 5.8 - step * 0.09), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // Kale Blokları (Buz Parıltısı, Ahşap Damarı, Taş Dokusu, Uyarıcı TNT)
+    blocks.forEach(b => {
+      const d = b.gameData;
+      if (d.dead) return;
+      ctx.save();
+      ctx.translate(b.position.x, b.position.y);
+      ctx.rotate(b.angle);
+      ctx.fillStyle = d.color;
+      ctx.strokeStyle = d.border;
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-d.w / 2, -d.h / 2, d.w, d.h);
+      ctx.strokeRect(-d.w / 2, -d.h / 2, d.w, d.h);
+
+      if (d.mat === 'ice') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(-d.w * 0.25, -d.h * 0.3);
+        ctx.lineTo(d.w * 0.2, d.h * 0.2);
+        ctx.stroke();
+      } else if (d.mat === 'tnt') {
+        const pulse = 0.85 + Math.sin(animTick * 0.15) * 0.15;
+        ctx.fillStyle = `rgba(254, 240, 138, ${pulse})`;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('TNT', 0, 4);
+      } else if (d.hp < d.maxHp * 0.72) {
+        ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-d.w * 0.3, -d.h * 0.25);
+        ctx.lineTo(0, 0);
+        ctx.lineTo(d.w * 0.25, d.h * 0.25);
+        ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // Düşman Muhafızlar
+    enemies.forEach(e => {
+      const d = e.gameData;
+      if (d.dead) return;
+      ctx.save();
+      ctx.translate(e.position.x, e.position.y);
+      ctx.rotate(e.angle);
+
+      ctx.fillStyle = '#22c55e';
+      ctx.strokeStyle = '#14532d';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, d.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(-5, -2.5, 4.2, 0, Math.PI * 2);
+      ctx.arc(5, -2.5, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-4.5, -2.5, 1.9, 0, Math.PI * 2);
+      ctx.arc(4.5, -2.5, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (d.kind === 'king') {
+        ctx.fillStyle = '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(-9, -d.r + 2);
+        ctx.lineTo(-5, -d.r - 9);
+        ctx.lineTo(0, -d.r - 2);
+        ctx.lineTo(5, -d.r - 9);
+        ctx.lineTo(9, -d.r + 2);
+        ctx.closePath();
+        ctx.fill();
+      } else if (d.kind === 'armor') {
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath();
+        ctx.arc(0, -2, d.r + 1, Math.PI, 0);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Yavru Pudu Çizimi
+    if ((gameState === 'READY' || gameState === 'CHARGING') && activePudu) {
+      drawBabyPudu(slingPuduX, slingPuduY, 0, activePudu.puduType);
+      // Ön Sapan Lastiği
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(SLING_X - 12, SLING_Y - 8);
+      ctx.lineTo(slingPuduX - 6, slingPuduY + 2);
+      ctx.stroke();
+    } else {
+      const allPudus = activePudu ? [activePudu, ...extraClones] : extraClones;
+      allPudus.forEach(p => drawBabyPudu(p.position.x, p.position.y, p.angle, p.puduType));
+    }
+
+    // Parçacıklar
+    particles.forEach(p => {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+
+    // Uçuşan Puan & Uyarı Yazıları
+    floatingTexts.forEach(ft => {
+      ctx.globalAlpha = Math.max(0, ft.life);
+      ctx.font = '900 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    });
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  function drawBabyPudu(x, y, angle, type) {
+    const spec = PUDU_TYPES[type] || PUDU_TYPES.classic;
+    const r = spec.r;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    // Sevimli Kulaklar
+    ctx.fillStyle = spec.color;
+    ctx.beginPath();
+    ctx.ellipse(-8, -r + 2, 4.8, 8.5, -0.35, 0, Math.PI * 2);
+    ctx.ellipse(8, -r + 2, 4.8, 8.5, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gövde
+    ctx.fillStyle = spec.color;
+    ctx.strokeStyle = '#3b1d04';
+    ctx.lineWidth = 2.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Beyaz Yavru Geyik Benekleri
+    ctx.fillStyle = '#fffbeb';
+    ctx.beginPath();
+    ctx.arc(-7, 3, 2.2, 0, Math.PI * 2);
+    ctx.arc(-3, -2.5, 2.0, 0, Math.PI * 2);
+    ctx.arc(-8.5, -2, 2.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Parlak Gözler (Ara sıra göz kırpar)
+    const isBlink = (animTick % 140) > 134;
+    ctx.fillStyle = '#0f172a';
+    if (isBlink) {
+      ctx.fillRect(2, -4, 6, 2);
+    } else {
+      ctx.beginPath();
+      ctx.arc(5, -3.5, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(6.1, -4.4, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pembe Burun
+    ctx.fillStyle = '#f43f5e';
+    ctx.beginPath();
+    ctx.arc(r - 2, 1, 3.0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* =========================================================
+     11. KIVRIMLI PATİKA HARİTASI (BÖLÜM ATLAMA YOK)
+  ========================================================= */
+  function openTrailMap() {
+    const scroll = document.getElementById('trailScroll');
+    scroll.innerHTML = '';
+
+    const start = Math.max(1, unlockedLevel - 15);
+    const end = Math.min(1000, unlockedLevel + 12);
+
+    for (let lvl = end; lvl >= start; lvl--) {
+      const row = document.createElement('div');
+      row.className = 'trail-node-row';
+      const zigX = Math.sin(lvl * 0.9) * 85;
+      row.style.transform = `translateX(${zigX}px)`;
+
+      const node = document.createElement('div');
+      node.className = 'trail-node';
+      if (lvl < unlockedLevel) node.classList.add('completed');
+      else if (lvl === unlockedLevel) node.classList.add('unlocked');
+
+      const stars = levelStars[lvl] ? '⭐'.repeat(levelStars[lvl]) : (lvl > unlockedLevel ? '🔒' : '🦌');
+      node.innerHTML = `<span>${lvl}</span><span style="font-size:10px;">${stars}</span>`;
+
+      node.onclick = () => {
+        if (lvl > unlockedLevel) {
+          node.classList.remove('shake');
+          void node.offsetWidth;
+          node.classList.add('shake');
+          showToast(t().lockedToast);
+          return;
+        }
+        currentLevel = lvl;
+        saveState();
+        closeModal('mapModal');
+        loadLevel(currentLevel);
+      };
+
+      row.appendChild(node);
+      scroll.appendChild(row);
+    }
+
+    openModal('mapModal');
+    setTimeout(() => {
+      const activeNode = scroll.querySelector('.trail-node.unlocked');
+      if (activeNode) activeNode.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 80);
+  }
+
+  /* =========================================================
+     12. 1000. BÖLÜM BÜYÜK FİNAL ANİMASYONU & KIRMIZI PERDE
+  ========================================================= */
+  function startGrandFinaleCutscene() {
+    const overlay = document.getElementById('finaleOverlay');
+    overlay.classList.remove('closed');
+    overlay.classList.add('open');
+
+    const fCanvas = document.getElementById('finaleCanvas');
+    const fCtx = fCanvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fCanvas.width = window.innerWidth * dpr;
+    fCanvas.height = window.innerHeight * dpr;
+    fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    playLambBleat(1.25);
+    let frame = 0;
+    const heartsFloat = [];
+
+    function animFinale() {
+      if (!overlay.classList.contains('open')) return;
+      frame++;
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const ground = H * 0.74;
+
+      const g = fCtx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, '#f59e0b');
+      g.addColorStop(0.55, '#fde047');
+      g.addColorStop(1, '#4ade80');
+      fCtx.fillStyle = g;
+      fCtx.fillRect(0, 0, W, H);
+
+      fCtx.fillStyle = '#16a34a';
+      fCtx.fillRect(0, ground, W, H - ground);
+
+      const houseX = W * 0.68;
+      fCtx.fillStyle = '#92400e';
+      fCtx.fillRect(houseX - 55, ground - 95, 110, 95);
+      fCtx.fillStyle = '#dc2626';
+      fCtx.beginPath();
+      fCtx.moveTo(houseX - 68, ground - 95);
+      fCtx.lineTo(houseX, ground - 150);
+      fCtx.lineTo(houseX + 68, ground - 95);
+      fCtx.closePath();
+      fCtx.fill();
+
+      fCtx.fillStyle = '#fef08a';
+      fCtx.fillRect(houseX - 18, ground - 52, 36, 52);
+
+      const progress = Math.min(1, frame / 150);
+      const heroX = W * 0.14 + progress * (W * 0.34);
+      const bounce = Math.abs(Math.sin(frame * 0.14)) * 14;
+
+      const parentX = houseX - 28 - progress * 35;
+      drawSimplePudu(fCtx, parentX, ground - 26 - bounce * 0.5, 26, '#78350f');
+      drawSimplePudu(fCtx, parentX + 36, ground - 22 - bounce * 0.6, 22, '#9a5b25');
+
+      drawSimplePudu(fCtx, heroX, ground - 18 - bounce, 18, '#b45309');
+      drawSimplePudu(fCtx, heroX - 34, ground - 16 - bounce * 0.8, 15, '#eab308');
+
+      if (progress > 0.75 && frame % 8 === 0) {
+        heartsFloat.push({
+          x: (heroX + parentX) / 2 + (Math.random() - 0.5) * 80,
+          y: ground - 50,
+          vy: 1.5 + Math.random() * 1.5,
+          alpha: 1
+        });
+      }
+
+      heartsFloat.forEach(h => {
+        h.y -= h.vy;
+        h.alpha -= 0.012;
+        fCtx.globalAlpha = Math.max(0, h.alpha);
+        fCtx.font = '24px sans-serif';
+        fCtx.fillText('❤️', h.x, h.y);
+      });
+      fCtx.globalAlpha = 1;
+
+      if (frame === 240) {
+        playLambBleat(1.35);
+        overlay.classList.add('closed');
+      }
+
+      if (frame < 420) {
+        requestAnimationFrame(animFinale);
+      }
+    }
+    requestAnimationFrame(animFinale);
+  }
+
+  function drawSimplePudu(c, x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.arc(x, y, r, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.ellipse(x - r * 0.4, y - r * 0.9, r * 0.25, r * 0.45, -0.3, 0, Math.PI * 2);
+    c.ellipse(x + r * 0.4, y - r * 0.9, r * 0.25, r * 0.45, 0.3, 0, Math.PI * 2);
+    c.fill();
+  }
+
+  /* =========================================================
+     13. BUTON BAĞLANTILARI VE GİZLİ YAPIMCI PIN KODU (1000)
+  ========================================================= */
+  document.getElementById('btnMap').onclick = openTrailMap;
+  document.getElementById('btnCloseMap').onclick = () => closeModal('mapModal');
+  document.getElementById('btnRestart').onclick = () => loadLevel(currentLevel);
+  document.getElementById('btnBleat').onclick = () => playLambBleat(1.15);
+
+  document.getElementById('btnLang').onclick = () => openModal('langModal');
+  document.getElementById('btnCloseLang').onclick = () => closeModal('langModal');
+  document.querySelectorAll('.lang-option').forEach(btn => {
+    btn.onclick = () => {
+      currentLang = btn.dataset.lang;
+      localStorage.setItem('pudu_lang', currentLang);
+      applyLanguage();
+    };
+  });
+
+  document.getElementById('heartsBox').onclick = () => {
+    if (hearts < 5) {
+      openModal('outOfHeartsModal');
+    } else {
+      showToast(t().heartsFullToast);
+    }
+  };
+
+  document.getElementById('btnWatchRewarded').onclick = () => {
+    GameAdManager.showRewardedAd('refill_hearts');
+  };
+
+  document.getElementById('btnBackToMapFromHearts').onclick = () => {
+    closeModal('outOfHeartsModal');
+    openTrailMap();
+  };
+
+  document.getElementById('btnReplayFromFinale').onclick = () => {
+    document.getElementById('finaleOverlay').classList.remove('open', 'closed');
+    currentLevel = 1;
+    saveState();
+    loadLevel(1);
+  };
+
+  let badgeTaps = 0;
+  let badgeTapTimer = null;
+  let enteredPin = '';
+
+  document.getElementById('levelBadge').onclick = () => {
+    badgeTaps++;
+    clearTimeout(badgeTapTimer);
+    badgeTapTimer = setTimeout(() => { badgeTaps = 0; }, 3000);
+    if (badgeTaps >= 5) {
+      badgeTaps = 0;
+      enteredPin = '';
+      updatePinDisplay();
+      openModal('devPinModal');
+    }
+  };
+
+  function updatePinDisplay() {
+    const slots = enteredPin.padEnd(4, '_').split('').join(' ');
+    document.getElementById('pinDisplay').textContent = slots;
+  }
+
+  const pinPad = document.getElementById('pinPad');
+  ['1','2','3','4','5','6','7','8','9','C','0','✓'].forEach(key => {
+    const b = document.createElement('button');
+    b.className = 'pin-btn';
+    b.textContent = key;
+    b.onclick = () => {
+      if (key === 'C') {
+        enteredPin = '';
+      } else if (key === '✓') {
+        if (enteredPin === '1000') {
+          closeModal('devPinModal');
+          startGrandFinaleCutscene();
+        } else {
+          enteredPin = '';
+        }
+      } else if (enteredPin.length < 4) {
+        enteredPin += key;
+        if (enteredPin === '1000') {
+          setTimeout(() => {
+            closeModal('devPinModal');
+            startGrandFinaleCutscene();
+          }, 180);
+        }
+      }
+      updatePinDisplay();
+    };
+    pinPad.appendChild(b);
+  });
+  document.getElementById('btnClosePin').onclick = () => closeModal('devPinModal');
+
+  applyLanguage();
+  loadLevel(currentLevel);
+  if (!localStorage.getItem('pudu_lang')) {
+    openModal('langModal');
+  }
+  requestAnimationFrame(stepGame);
+})();
+</script>
+</body>
+  </html>
