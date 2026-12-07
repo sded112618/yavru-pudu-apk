@@ -92,6 +92,7 @@
     gap: 4px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.28);
     white-space: nowrap;
+    cursor: pointer;
   }
   .dark-pill {
     height: 32px;
@@ -315,9 +316,9 @@
   #result-modal {
     position: absolute;
     inset: 0;
-    background: rgba(9, 13, 22, 0.82);
+    background: rgba(9, 13, 22, 0.84);
     backdrop-filter: blur(5px);
-    z-index: 45;
+    z-index: 60;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -356,7 +357,7 @@
   }
   .modal-btn {
     width: 100%;
-    height: 48px;
+    height: 50px;
     border-radius: 15px;
     border: none;
     background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
@@ -368,9 +369,17 @@
     margin-bottom: 10px;
     box-shadow: 0 4px 0 #78350f;
   }
-  .modal-btn.secondary {
-    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
-    box-shadow: 0 4px 0 #075985;
+  .modal-btn.ad-primary {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    box-shadow: 0 4px 0 #14532d;
+    border: 2px solid #bbf7d0;
+    font-size: 15.5px;
+  }
+  .modal-btn.muted-secondary {
+    background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+    box-shadow: 0 4px 0 #0f172a;
+    font-size: 13px;
+    height: 42px;
   }
   .modal-btn.hidden {
     display: none;
@@ -427,7 +436,7 @@
     </div>
     <div class="hud-right">
       <div class="hud-right-row">
-        <div class="pill-box">❤️ <span id="hud-lives">5 / 5</span></div>
+        <div class="pill-box" id="hud-lives-btn" title="Can Doldur">❤️ <span id="hud-lives">5 / 5</span></div>
         <div class="dark-pill" id="hud-level">BÖLÜM 1 / 1000</div>
       </div>
       <div class="dark-pill score-pill">⭐ <span id="hud-score-label">PUAN:</span> <span id="hud-score">0</span></div>
@@ -457,7 +466,7 @@
     <div class="path-header">
       <div>
         <div class="path-title" id="path-header-title">🦌 YAVRU PUDU - PATİKA YOLCULUĞU</div>
-        <div class="path-sub" id="path-header-sub">Hedefleri ve kaleyi yık! Son 1 parça kalınca bölüm atlar.</div>
+        <div class="path-sub" id="path-header-sub">TNT'ye dikkat! Patlarsa 1 can gider, kalan can sonraki bölüme devreder.</div>
       </div>
       <div class="dark-pill score-pill">⭐ <span id="path-score">0</span></div>
     </div>
@@ -477,7 +486,7 @@
       <h2 id="res-title">BÖLÜM TAMAMLANDI!</h2>
       <p id="res-desc">Yavru Pudu patikada bir adım daha yükseliyor!</p>
       <div class="result-score" id="res-score">TOPLAM PUAN: 0</div>
-      <button class="modal-btn secondary hidden" id="res-ad-btn">🎬 REKLAM İZLE (+5 CAN DOLDUR)</button>
+      <button class="modal-btn ad-primary hidden" id="res-ad-btn">🎬 REKLAM İZLE (+5 CAN DOLDUR)</button>
       <button class="modal-btn" id="res-btn">PATİKA YOLUNDA İLERLE 🦌</button>
     </div>
   </div>
@@ -492,6 +501,7 @@
 (() => {
   const MAX_LEVEL = 1000;
   const GRAVITY = 0.135;
+  const maxLives = 5;
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const pathCanvas = document.getElementById('path-canvas');
@@ -503,8 +513,11 @@
   let soundOn = true;
   let level = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('pudu_level') || '1', 10)));
   let score = parseInt(localStorage.getItem('pudu_score') || '0', 10);
-  const maxLives = 5;
-  let lives = maxLives;
+
+  const savedLivesRaw = localStorage.getItem('pudu_lives');
+  let lives = savedLivesRaw === null
+    ? maxLives
+    : Math.min(maxLives, Math.max(0, parseInt(savedLivesRaw, 10)));
 
   let audioCtx = null;
   function unlockAudio() {
@@ -589,11 +602,12 @@
     } catch (e) {}
   }
 
-  function syncAndroidScore() {
+  function syncState() {
     document.getElementById('hud-score').textContent = score;
     document.getElementById('path-score').textContent = score;
     localStorage.setItem('pudu_score', String(score));
     localStorage.setItem('pudu_level', String(level));
+    localStorage.setItem('pudu_lives', String(lives));
     try {
       if (window.AndroidScore && typeof window.AndroidScore.setScore === 'function') {
         window.AndroidScore.setScore(score);
@@ -601,10 +615,23 @@
     } catch (e) {}
   }
 
+  function requestRewardedAd() {
+    try {
+      if (window.AndroidScore && typeof window.AndroidScore.showRewardedAd === 'function') {
+        window.AndroidScore.showRewardedAd();
+      } else {
+        window.onAdRewardEarned();
+      }
+    } catch (e) {
+      window.onAdRewardEarned();
+    }
+  }
+
   window.onAdRewardEarned = function() {
     lives = maxLives;
     levelFailed = false;
     document.getElementById('result-modal').classList.add('hidden');
+    syncState();
     updateHUD();
     resetPudu();
     showToast(lang === 'tr' ? '🎬 Ödül Alındı: 5 Can Dolduruldu!' : '🎬 Reward Earned: 5 Lives Refilled!');
@@ -616,7 +643,7 @@
 
   function addPoints(pts, x, y, color = '#fde047') {
     score += pts;
-    syncAndroidScore();
+    syncState();
     if (x !== undefined && y !== undefined) {
       floatingTexts.push({ text: '+' + pts, x, y, vy: -1.1, alpha: 1, color });
     }
@@ -628,7 +655,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
   }
 
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -658,7 +685,8 @@
     trail: [],
     settledTimer: 0,
     animTime: 0,
-    tntPenaltyApplied: false
+    shotProcessed: false,
+    hitTntThisShot: false
   };
 
   let aimAngle = 38;
@@ -670,6 +698,7 @@
   let levelCleared = false;
   let levelFailed = false;
   let victoryScheduled = false;
+  let roundEndTimeout = null;
 
   let pathAnimProgress = 1;
   let pathFromLevel = level;
@@ -694,7 +723,7 @@
   window.addEventListener('resize', resize);
 
   function addBlock(x, y, w, h, type) {
-    const hpMap = { glass: 24, wood: 55, stone: 120, tnt: 18 };
+    const hpMap = { glass: 24, wood: 55, stone: 120, tnt: 15 };
     blocks.push({ x, y, w, h, vx: 0, vy: 0, type, hp: hpMap[type] || 55, hitCooldown: 0 });
   }
 
@@ -703,11 +732,11 @@
   }
 
   function getLaunchSpeed() {
-    // Daha yumuşak, göz yormayan ve görsel zevk veren akıcı hız
     return 5.6 + (aimPower / 100) * 8.2;
   }
 
   function buildLevel(lvl) {
+    clearTimeout(roundEndTimeout);
     blocks = [];
     targets = [];
     particles = [];
@@ -718,8 +747,7 @@
     levelFailed = false;
     victoryScheduled = false;
 
-    // Her yeni oyun / yeni bölüm her zaman tam 5 / 5 canla başlar
-    lives = maxLives;
+    // Can yenilenmez: önceki oyundan kalan can aynen devam eder!
     usedPowerups = { lightning: false, ice: false, bomb: false };
     selectedPowerup = null;
     updatePowerupUI();
@@ -752,7 +780,8 @@
           addTarget(baseStartX + colW / 2, fy + floorH - 16, false);
         }
       }
-      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
+      // TNT engel olarak kalenin önünde durur; çarparsan can gider!
+      addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
       fortressRight = baseStartX + colW;
     } else if (lvl < 20) {
       const floors = lvl < 15 ? 4 : 5;
@@ -768,12 +797,12 @@
           addTarget(baseStartX + colW / 2, fy + floorH - 16, false);
         }
       }
-      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
       fortressRight = baseStartX + colW;
       if (isLongRangeTen) {
         showToast(lang === 'tr'
-          ? `🎯 BÖLÜM ${lvl}: Uzak mesafe atışı! Kavisli nişan al!`
-          : `🎯 LEVEL ${lvl}: Long-range shot! Aim high!`);
+          ? `🎯 BÖLÜM ${lvl}: Uzak mesafe atışı! TNT'nin üzerinden aşır!`
+          : `🎯 LEVEL ${lvl}: Long-range shot! Arc over the TNT!`);
       }
     } else if (lvl < 30) {
       const rowFloors = [3, lvl >= 25 ? 4 : 3];
@@ -794,7 +823,8 @@
         }
         fortressRight = rx + colW;
       }
-      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
+      addBlock(baseStartX + colW + 12, groundY - 34, 34, 34, 'tnt');
     } else {
       const widthUnits = lvl >= 60 ? 4 : 3;
       const floors = lvl >= 50 ? 5 : 4;
@@ -823,7 +853,7 @@
         }
         fortressRight = ux + colW;
       }
-      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
     }
 
     if (targets.length === 0) {
@@ -832,13 +862,16 @@
 
     worldWidth = Math.max(W + 140, fortressRight + 190);
     cameraX = Math.max(0, worldWidth - W);
-    previewPanTimer = 60;
+    previewPanTimer = 55;
 
     if (hasWreckingBall) {
       placeStationaryWreckingBall(fortressLeft, fortressRight, maxTowerHeight, lvl);
     }
 
     resetPudu();
+    if (lives <= 0) {
+      showOutOfLivesModal();
+    }
   }
 
   function placeStationaryWreckingBall(leftX, rightX, towerHeight, lvl) {
@@ -880,10 +913,14 @@
     shockwaves.push({ x: wb.x, y: wb.y, r: 15, maxR: wb.blastRadius, alpha: 1, color: '#fde047' });
 
     blocks.forEach(b => {
-      if (b.hp > 0 && Math.abs((b.x + b.w / 2) - cx) <= wb.blastRadius) damageBlock(b, 9999, true);
+      if (b.hp > 0 && b.type !== 'tnt' && Math.abs((b.x + b.w / 2) - cx) <= wb.blastRadius) {
+        damageBlock(b, 9999);
+      }
     });
     targets.forEach(t => {
-      if (t.hp > 0 && Math.abs(t.x - cx) <= wb.blastRadius) damageTarget(t, 9999);
+      if (t.hp > 0 && Math.abs(t.x - cx) <= wb.blastRadius) {
+        damageTarget(t, 9999);
+      }
     });
 
     addPoints(1500, wb.x, wb.y - 35, '#fde047');
@@ -897,7 +934,8 @@
     pudu.flying = false;
     pudu.trail = [];
     pudu.settledTimer = 0;
-    pudu.tntPenaltyApplied = false;
+    pudu.shotProcessed = false;
+    pudu.hitTntThisShot = false;
     updateAimDisplay();
   }
 
@@ -909,7 +947,8 @@
   }
 
   function updateHUD() {
-    document.getElementById('hud-lives').textContent = `${lives} / ${maxLives}`;
+    const livesLabel = lives < maxLives ? `${lives} / ${maxLives} +` : `${lives} / ${maxLives}`;
+    document.getElementById('hud-lives').textContent = livesLabel;
     document.getElementById('hud-level').textContent = lang === 'tr' ? `BÖLÜM ${level} / ${MAX_LEVEL}` : `LEVEL ${level} / ${MAX_LEVEL}`;
     document.getElementById('hud-score-label').textContent = lang === 'tr' ? 'PUAN:' : 'SCORE:';
     document.getElementById('hud-score').textContent = score;
@@ -955,18 +994,51 @@
       spawnBurst(pudu.x, pudu.y, '#38bdf8', 22);
       shockwaves.push({ x: pudu.x, y: pudu.y, r: 12, maxR: 155, alpha: 0.9, color: '#38bdf8' });
       blocks.forEach(b => {
-        if (Math.hypot((b.x + b.w / 2) - pudu.x, (b.y + b.h / 2) - pudu.y) < 165) damageBlock(b, 999);
+        if (b.type !== 'tnt' && Math.hypot((b.x + b.w / 2) - pudu.x, (b.y + b.h / 2) - pudu.y) < 165) {
+          damageBlock(b, 999);
+        }
       });
     } else if (key === 'bomb') {
-      triggerExplosion(pudu.x, pudu.y, 175, 999);
+      triggerPowerupBomb(pudu.x, pudu.y, 175, 999);
     }
+  }
+
+  function triggerPowerupBomb(x, y, radius, power) {
+    screenShake = 14;
+    playTone(95, 'sawtooth', 0.35, 0.25);
+    spawnBurst(x, y, '#38bdf8', 20);
+    spawnBurst(x, y, '#fde047', 14);
+    shockwaves.push({ x, y, r: 10, maxR: radius, alpha: 0.95, color: '#38bdf8' });
+
+    blocks.forEach(b => {
+      if (b.hp <= 0 || b.type === 'tnt') return;
+      const bx = b.x + b.w / 2;
+      const by = b.y + b.h / 2;
+      const dist = Math.hypot(bx - x, by - y);
+      if (dist < radius) {
+        const factor = 1 - dist / radius;
+        b.vx += ((bx - x) / (dist || 1)) * 8.5 * factor;
+        b.vy -= 6.5 * factor;
+        damageBlock(b, power * factor);
+      }
+    });
+
+    targets.forEach(t => {
+      if (t.hp <= 0) return;
+      const dist = Math.hypot(t.x - x, t.y - y);
+      if (dist < radius) damageTarget(t, power * (1 - dist / radius));
+    });
   }
 
   const launchBtn = document.getElementById('launch-btn');
   function startCharge(e) {
     e.preventDefault();
     unlockAudio();
-    if (pudu.flying || lives <= 0 || levelCleared) return;
+    if (lives <= 0) {
+      showOutOfLivesModal();
+      return;
+    }
+    if (pudu.flying || levelCleared) return;
     charging = true;
     previewPanTimer = 0;
   }
@@ -1028,9 +1100,8 @@
     pudu.vy = -Math.sin(rad) * speed;
     pudu.flying = true;
     pudu.settledTimer = 0;
-    pudu.tntPenaltyApplied = false;
-    lives--;
-    updateHUD();
+    pudu.shotProcessed = false;
+    pudu.hitTntThisShot = false;
 
     playMeeSound();
     spawnBurst(sling.x, sling.y, '#fef08a', 10);
@@ -1049,49 +1120,69 @@
     }
   }
 
-  function triggerExplosion(x, y, radius, power) {
-    screenShake = 14;
-    playTone(95, 'sawtooth', 0.35, 0.25);
-    spawnBurst(x, y, '#ef4444', 22);
-    spawnBurst(x, y, '#fde047', 14);
-    shockwaves.push({ x, y, r: 10, maxR: radius, alpha: 0.95, color: '#fbbf24' });
+  // TNT patlaması SADECE Pudu'ya zarar verir ve 1 can düşürür; asla kaleyi/hedefleri yok etmez!
+  function detonateTntTrap(tntBlock) {
+    if (tntBlock.hp <= 0) return;
+    tntBlock.hp = 0;
+    const cx = tntBlock.x + tntBlock.w / 2;
+    const cy = tntBlock.y + tntBlock.h / 2;
 
-    blocks.forEach(b => {
-      if (b.hp <= 0) return;
-      const bx = b.x + b.w / 2;
-      const by = b.y + b.h / 2;
-      const dist = Math.hypot(bx - x, by - y);
-      if (dist < radius) {
-        const factor = 1 - dist / radius;
-        b.vx += ((bx - x) / (dist || 1)) * 8.5 * factor;
-        b.vy -= 6.5 * factor;
-        damageBlock(b, power * factor, true);
-      }
-    });
+    screenShake = 18;
+    playTone(95, 'sawtooth', 0.42, 0.3);
+    spawnBurst(cx, cy, '#ef4444', 26);
+    spawnBurst(cx, cy, '#fde047', 16);
+    shockwaves.push({ x: cx, y: cy, r: 10, maxR: 130, alpha: 0.95, color: '#ef4444' });
 
-    targets.forEach(t => {
-      if (t.hp <= 0) return;
-      const dist = Math.hypot(t.x - x, t.y - y);
-      if (dist < radius) damageTarget(t, power * (1 - dist / radius));
-    });
+    if (!pudu.hitTntThisShot) {
+      pudu.hitTntThisShot = true;
+      pudu.shotProcessed = true;
+      lives = Math.max(0, lives - 1);
+      syncState();
+      updateHUD();
+
+      pudu.vx = -3.6;
+      pudu.vy = -4.6;
+
+      floatingTexts.push({
+        text: lang === 'tr' ? '-1 ❤️ TNT PATLADI!' : '-1 ❤️ TNT BLAST!',
+        x: cx,
+        y: cy - 34,
+        vy: -0.9,
+        alpha: 1,
+        color: '#ef4444'
+      });
+
+      showToast(lang === 'tr'
+        ? `💥 TNT patladı! 1 can düştü (Kalan: ${lives}/5). Tekrar dene!`
+        : `💥 TNT exploded! Lost 1 life (Left: ${lives}/5). Try again!`);
+
+      clearTimeout(roundEndTimeout);
+      roundEndTimeout = setTimeout(() => {
+        pudu.flying = false;
+        if (lives <= 0) {
+          showOutOfLivesModal();
+        } else {
+          resetPudu();
+        }
+      }, 650);
+    }
   }
 
-  function damageBlock(b, dmg, chainSafe = false) {
+  function damageBlock(b, dmg) {
     if (b.hp <= 0) return;
+    if (b.type === 'tnt') {
+      detonateTntTrap(b);
+      return;
+    }
     b.hp -= dmg;
     if (b.hp <= 0) {
       const cx = b.x + b.w / 2;
       const cy = b.y + b.h / 2;
-      if (b.type === 'tnt') {
-        if (!chainSafe) triggerExplosion(cx, cy, 175, 999);
-        else spawnBurst(cx, cy, '#ef4444', 16);
-      } else {
-        const pts = b.type === 'stone' ? 150 : (b.type === 'wood' ? 90 : 60);
-        const col = b.type === 'stone' ? '#cbd5e1' : (b.type === 'wood' ? '#f59e0b' : '#7dd3fc');
-        addPoints(pts, cx, cy, col);
-        spawnBurst(cx, cy, col, 10);
-        playTone(210, 'square', 0.08, 0.09);
-      }
+      const pts = b.type === 'stone' ? 150 : (b.type === 'wood' ? 90 : 60);
+      const col = b.type === 'stone' ? '#cbd5e1' : (b.type === 'wood' ? '#f59e0b' : '#7dd3fc');
+      addPoints(pts, cx, cy, col);
+      spawnBurst(cx, cy, col, 10);
+      playTone(210, 'square', 0.08, 0.09);
     }
   }
 
@@ -1122,25 +1213,6 @@
     return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= cr;
   }
 
-  function applyTntHitPenalty() {
-    if (pudu.tntPenaltyApplied) return;
-    pudu.tntPenaltyApplied = true;
-    lives = Math.max(0, lives - 1);
-    updateHUD();
-    pudu.vx = -Math.max(2.5, Math.abs(pudu.vx) * 0.45);
-    pudu.vy = -4.2;
-    playTone(110, 'sawtooth', 0.4, 0.3);
-    floatingTexts.push({
-      text: lang === 'tr' ? '-1 ❤️ TNT!' : '-1 ❤️ TNT!',
-      x: pudu.x,
-      y: pudu.y - 26,
-      vy: -0.95,
-      alpha: 1,
-      color: '#ef4444'
-    });
-    showToast(lang === 'tr' ? '💥 TNT\'ye çarptın! 1 can eksildi!' : '💥 Hit TNT! Lost 1 life!');
-  }
-
   function update() {
     pudu.animTime += 0.1;
     if (screenShake > 0) screenShake *= 0.85;
@@ -1166,7 +1238,7 @@
         if (!hitSomething) {
           for (let i = 0; i < blocks.length; i++) {
             const b = blocks[i];
-            if (b.hp > 0 && circleRectCollide(wreckingBall.x, wreckingBall.y, wreckingBall.r + 12, b.x, b.y, b.w, b.h)) {
+            if (b.hp > 0 && b.type !== 'tnt' && circleRectCollide(wreckingBall.x, wreckingBall.y, wreckingBall.r + 12, b.x, b.y, b.w, b.h)) {
               hitSomething = true;
               break;
             }
@@ -1198,7 +1270,7 @@
         if (Math.abs(pudu.vx) < 0.65 && Math.abs(pudu.vy) < 1.1) pudu.settledTimer++;
       }
 
-      if (wreckingBall && !wreckingBall.cut) {
+      if (wreckingBall && !wreckingBall.cut && !pudu.hitTntThisShot) {
         const hitRope = lineCircleCollide(wreckingBall.anchorX, wreckingBall.anchorY, wreckingBall.x, wreckingBall.y, pudu.x, pudu.y, pudu.r + 12);
         const hitBall = Math.hypot(pudu.x - wreckingBall.x, pudu.y - wreckingBall.y) <= pudu.r + wreckingBall.r + 6;
         if (hitRope || hitBall) {
@@ -1215,38 +1287,41 @@
         if (circleRectCollide(pudu.x, pudu.y, pudu.r, b.x, b.y, b.w, b.h)) {
           b.hitCooldown = 8;
           if (b.type === 'tnt') {
-            applyTntHitPenalty();
-            damageBlock(b, 999);
-          } else if (b.type === 'glass') {
-            damageBlock(b, 999);
-            pudu.vx *= 0.86;
-            pudu.vy *= 0.88;
-          } else if (b.type === 'wood') {
-            damageBlock(b, 999);
-            pudu.vx *= 0.78;
-            pudu.vy *= 0.82;
-          } else {
-            damageBlock(b, Math.max(105, curSpeed * 14));
-            if (b.hp <= 0) {
-              pudu.vx *= 0.7;
-              pudu.vy *= 0.75;
+            detonateTntTrap(b);
+          } else if (!pudu.hitTntThisShot) {
+            if (b.type === 'glass') {
+              damageBlock(b, 999);
+              pudu.vx *= 0.86;
+              pudu.vy *= 0.88;
+            } else if (b.type === 'wood') {
+              damageBlock(b, 999);
+              pudu.vx *= 0.78;
+              pudu.vy *= 0.82;
             } else {
-              const bx = b.x + b.w / 2;
-              pudu.x = (pudu.x < bx) ? (b.x - pudu.r - 2) : (b.x + b.w + pudu.r + 2);
-              pudu.vx *= 0.45;
+              damageBlock(b, Math.max(105, curSpeed * 14));
+              if (b.hp <= 0) {
+                pudu.vx *= 0.7;
+                pudu.vy *= 0.75;
+              } else {
+                const bx = b.x + b.w / 2;
+                pudu.x = (pudu.x < bx) ? (b.x - pudu.r - 2) : (b.x + b.w + pudu.r + 2);
+                pudu.vx *= 0.45;
+              }
             }
           }
         }
       });
 
-      targets.forEach(t => {
-        if (t.hp > 0 && Math.hypot(pudu.x - t.x, pudu.y - t.y) <= pudu.r + t.r) {
-          damageTarget(t, 999);
-          pudu.vx *= 0.88;
-        }
-      });
+      if (!pudu.hitTntThisShot) {
+        targets.forEach(t => {
+          if (t.hp > 0 && Math.hypot(pudu.x - t.x, pudu.y - t.y) <= pudu.r + t.r) {
+            damageTarget(t, 999);
+            pudu.vx *= 0.88;
+          }
+        });
+      }
 
-      if (pudu.x > worldWidth + 80 || pudu.x < -80 || pudu.settledTimer > 42) {
+      if (!pudu.hitTntThisShot && (pudu.x > worldWidth + 80 || pudu.x < -80 || pudu.settledTimer > 42)) {
         pudu.flying = false;
         checkRoundEnd();
       }
@@ -1262,7 +1337,7 @@
       if (Math.abs(b.vx) > 0.35 || Math.abs(b.vy) > 0.6) blocksMoving = true;
 
       if (b.y + b.h >= groundY) {
-        if (b.vy > 5.4) damageBlock(b, b.vy * 5);
+        if (b.vy > 5.4 && b.type !== 'tnt') damageBlock(b, b.vy * 5);
         b.y = groundY - b.h;
         b.vy = 0;
       }
@@ -1271,7 +1346,7 @@
         if (other === b || other.hp <= 0) return;
         const overlapX = b.x < other.x + other.w - 3 && b.x + b.w > other.x + 3;
         if (overlapX && b.y + b.h >= other.y && b.y + b.h <= other.y + 18 && b.vy >= 0) {
-          if (b.vy > 5.4) {
+          if (b.vy > 5.4 && b.type !== 'tnt' && other.type !== 'tnt') {
             damageBlock(b, b.vy * 4);
             damageBlock(other, b.vy * 4);
           }
@@ -1287,7 +1362,7 @@
       t.y += t.vy;
       if (t.y + t.r >= groundY) { t.y = groundY - t.r; t.vy = 0; }
       blocks.forEach(b => {
-        if (b.hp > 0 && circleRectCollide(t.x, t.y, t.r, b.x, b.y, b.w, b.h)) {
+        if (b.hp > 0 && b.type !== 'tnt' && circleRectCollide(t.x, t.y, t.r, b.x, b.y, b.w, b.h)) {
           if (b.vy > 2.2) damageTarget(t, b.vy * 16);
           else if (t.y < b.y && t.vy >= 0) { t.y = b.y - t.r; t.vy = 0; }
         }
@@ -1297,20 +1372,23 @@
     blocks = blocks.filter(b => b.hp > 0);
     targets = targets.filter(t => t.hp > 0);
 
-    // Kazanma şartı: TÜM yeşil hedefler yok edilmiş olmalı VE engellerden en fazla 1 parça kalmış olmalı
-    if (!levelCleared && targets.length === 0 && blocks.length <= 1) {
-      if (blocks.length === 1) {
-        const lastPiece = blocks[0];
-        damageBlock(lastPiece, 9999, true);
-        blocks = [];
+    // Kalan kırılabilir engelleri say (TNT hariç)
+    const remainingObstacles = blocks.filter(b => b.type !== 'tnt');
+
+    // Kazanma şartı: TNT'ye yakalanmadan TÜM hedefler yok edilmiş VE kırılabilir engellerden en fazla 1 parça kalmış olmalı
+    if (!levelCleared && !pudu.hitTntThisShot && targets.length === 0 && remainingObstacles.length <= 1) {
+      if (remainingObstacles.length === 1) {
+        damageBlock(remainingObstacles[0], 9999);
+        blocks = blocks.filter(b => b.hp > 0);
         showToast(lang === 'tr' ? '✨ Son 1 parça da temizlendi! Bölüm geçildi!' : '✨ Last 1 piece cleared! Level complete!');
       }
       if (!pudu.flying && !blocksMoving && !victoryScheduled) {
         levelCleared = true;
         victoryScheduled = true;
+        pudu.shotProcessed = true;
         const bonus = lives * 250;
         if (bonus > 0) addPoints(bonus, W / 2 + cameraX, groundY - 140, '#fde047');
-        setTimeout(openLevelComplete, 1250);
+        setTimeout(openLevelComplete, 1200);
       }
     }
 
@@ -1327,63 +1405,87 @@
     pudu.trail = pudu.trail.filter(tr => tr.alpha > 0);
   }
 
+  function showOutOfLivesModal() {
+    if (levelFailed) return;
+    levelFailed = true;
+    const adBtn = document.getElementById('res-ad-btn');
+    const mainBtn = document.getElementById('res-btn');
+
+    adBtn.classList.remove('hidden');
+    adBtn.textContent = lang === 'tr' ? '🎬 REKLAM İZLE (+5 CAN DOLDUR)' : '🎬 WATCH AD (+5 LIVES)';
+    adBtn.onclick = requestRewardedAd;
+
+    document.getElementById('res-title').textContent = lang === 'tr' ? 'CANLAR TÜKENDİ! (0 / 5 ❤️)' : 'OUT OF LIVES! (0 / 5 ❤️)';
+    document.getElementById('res-desc').textContent = lang === 'tr'
+      ? `Bölüm ${level} mücadelesine kaldığın yerden devam etmek için reklam izleyip 5 canını hemen doldur!`
+      : `Watch a short ad to refill 5 lives and continue Level ${level} right where you left off!`;
+    document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
+
+    mainBtn.classList.add('muted-secondary');
+    mainBtn.textContent = lang === 'tr' ? '1. BÖLÜMDEN YENİDEN BAŞLA (5 CAN)' : 'RESTART FROM LEVEL 1 (5 LIVES)';
+    mainBtn.onclick = () => {
+      adBtn.classList.add('hidden');
+      mainBtn.classList.remove('muted-secondary');
+      document.getElementById('result-modal').classList.add('hidden');
+      level = 1;
+      lives = maxLives;
+      syncState();
+      buildLevel(level);
+    };
+    document.getElementById('result-modal').classList.remove('hidden');
+  }
+
   function checkRoundEnd() {
-    if (levelCleared || victoryScheduled) return;
+    if (levelCleared || victoryScheduled || pudu.shotProcessed) return;
+    pudu.shotProcessed = true;
 
-    // Hedefler bittiyse ve en fazla 1 parça kaldıysa kazanma akışına bırak
-    if (targets.length === 0 && blocks.length <= 1) return;
+    const remainingObstacles = blocks.filter(b => b.type !== 'tnt');
+    if (targets.length === 0 && remainingObstacles.length <= 1) return;
 
-    // Hedefler bitti ama kalenin yarısı / 2+ engel hala ayaktaysa oyuncuya bildir
-    if (targets.length === 0 && blocks.length > 1 && lives > 0) {
+    // Hedefler veya kalenin yarısı kaldıysa 1 can eksilir ve kaydedilir
+    lives = Math.max(0, lives - 1);
+    syncState();
+    updateHUD();
+
+    floatingTexts.push({
+      text: '-1 ❤️',
+      x: sling.x + 20,
+      y: sling.y - 36,
+      vy: -0.9,
+      alpha: 1,
+      color: '#ef4444'
+    });
+
+    if (targets.length === 0 && remainingObstacles.length > 1 && lives > 0) {
       showToast(lang === 'tr'
-        ? `🧱 Hedefler tamam! Kalan ${blocks.length} engeli de yık (Son 1 parça kalınca atlar)!`
-        : `🧱 Targets cleared! Smash remaining ${blocks.length} blocks!`);
+        ? `🧱 Kalan ${remainingObstacles.length} engeli de yık! (Son 1 parça kalınca geçer)`
+        : `🧱 Smash remaining ${remainingObstacles.length} blocks!`);
     }
 
     if (lives > 0) {
       resetPudu();
-    } else if (!levelFailed) {
-      levelFailed = true;
-      const adBtn = document.getElementById('res-ad-btn');
-      adBtn.classList.remove('hidden');
-      adBtn.textContent = lang === 'tr' ? '🎬 REKLAM İZLE (+5 CAN DOLDUR)' : '🎬 WATCH AD (+5 LIVES)';
-      adBtn.onclick = () => {
-        try {
-          if (window.AndroidScore && typeof window.AndroidScore.showRewardedAd === 'function') window.AndroidScore.showRewardedAd();
-          else window.onAdRewardEarned();
-        } catch (e) { window.onAdRewardEarned(); }
-      };
-
-      document.getElementById('res-title').textContent = lang === 'tr' ? 'CANLAR TÜKENDİ!' : 'OUT OF LIVES!';
-      document.getElementById('res-desc').textContent = lang === 'tr'
-        ? 'Reklam izleyerek 5 canını hemen doldurabilir veya bölümü tam canla yeniden başlatabilirsin.'
-        : 'Watch a short ad to refill 5 lives immediately or restart the level with full lives.';
-      document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
-      document.getElementById('res-btn').textContent = lang === 'tr' ? 'BÖLÜMÜ TEKRAR OYNA (5/5 CAN) 🔄' : 'RETRY LEVEL (5/5 LIVES) 🔄';
-      document.getElementById('res-btn').onclick = () => {
-        adBtn.classList.add('hidden');
-        document.getElementById('result-modal').classList.add('hidden');
-        buildLevel(level);
-      };
-      document.getElementById('result-modal').classList.remove('hidden');
+    } else {
+      showOutOfLivesModal();
     }
   }
 
   function openLevelComplete() {
     const completedLvl = level;
-    document.getElementById('res-ad-btn').classList.add('hidden');
+    const adBtn = document.getElementById('res-ad-btn');
+    const mainBtn = document.getElementById('res-btn');
+    adBtn.classList.add('hidden');
+    mainBtn.classList.remove('muted-secondary');
 
     if (completedLvl >= MAX_LEVEL) {
-      lives = maxLives;
-      syncAndroidScore();
+      syncState();
       startFinale1000();
       return;
     }
 
     level = Math.min(MAX_LEVEL, level + 1);
-    lives = maxLives;
+    // Kalan can aynen sonraki bölüme devreder (yenilenmez!)
     updateHUD();
-    syncAndroidScore();
+    syncState();
 
     try {
       if (completedLvl % 10 === 0 && window.AndroidScore && typeof window.AndroidScore.showAd === 'function') {
@@ -1393,11 +1495,11 @@
 
     document.getElementById('res-title').textContent = lang === 'tr' ? `BÖLÜM ${completedLvl} TAMAMLANDI! 🎉` : `LEVEL ${completedLvl} CLEARED! 🎉`;
     document.getElementById('res-desc').textContent = lang === 'tr'
-      ? `Yavru Pudu patikada Bölüm ${level} / ${MAX_LEVEL} taşına ilerliyor!`
-      : `Baby Pudu advances on the trail to Level ${level} / ${MAX_LEVEL}!`;
+      ? `Kalan Canın: ${lives} / ${maxLives} ❤️ — Bölüm ${level} / ${MAX_LEVEL} taşına bu haklarınla devam ediyorsun!`
+      : `Remaining Lives: ${lives} / ${maxLives} ❤️ — Continuing to Level ${level} / ${MAX_LEVEL}!`;
     document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
-    document.getElementById('res-btn').textContent = lang === 'tr' ? 'PATİKA YOLUNDA İLERLE 🦌' : 'WALK THE TRAIL 🦌';
-    document.getElementById('res-btn').onclick = () => {
+    mainBtn.textContent = lang === 'tr' ? 'PATİKA YOLUNDA İLERLE 🦌' : 'WALK THE TRAIL 🦌';
+    mainBtn.onclick = () => {
       document.getElementById('result-modal').classList.add('hidden');
       openPathMap(completedLvl, level);
     };
@@ -1532,8 +1634,8 @@
 
     document.getElementById('path-header-title').textContent = lang === 'tr' ? '🦌 YAVRU PUDU - PATİKA YOLCULUĞU' : '🦌 BABY PUDU - TRAIL JOURNEY';
     document.getElementById('path-header-sub').textContent = lang === 'tr'
-      ? `Bölüm ${toLvl} / ${MAX_LEVEL} — Hedef: 1000. Bölümdeki Ailesi`
-      : `Level ${toLvl} / ${MAX_LEVEL} — Goal: Family at Level 1000`;
+      ? `Kalan Can: ${lives} / ${maxLives} ❤️ — TNT'ye dikkat et!`
+      : `Lives Left: ${lives} / ${maxLives} ❤️ — Watch out for TNT!`;
     document.getElementById('path-continue-btn').textContent = lang === 'tr'
       ? `PATİKADA İLERLE (BÖLÜM ${toLvl} / ${MAX_LEVEL}) ▶`
       : `CONTINUE ON TRAIL (LEVEL ${toLvl} / ${MAX_LEVEL}) ▶`;
@@ -1851,7 +1953,7 @@
     replayBtn.onclick = () => {
       level = 1;
       lives = maxLives;
-      syncAndroidScore();
+      syncState();
       modal.classList.add('hidden');
       openPathMap(1, 1);
     };
@@ -2038,8 +2140,8 @@
         ctx.fillStyle = sg; ctx.strokeStyle = '#0f172a';
       } else if (b.type === 'tnt') {
         const tg = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
-        tg.addColorStop(0, '#ef4444'); tg.addColorStop(1, '#991b1b');
-        ctx.fillStyle = tg; ctx.strokeStyle = '#450a0a';
+        tg.addColorStop(0, '#dc2626'); tg.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = tg; ctx.strokeStyle = '#fef08a';
       }
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -2060,7 +2162,9 @@
         ctx.font = '900 10px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('TNT', b.x + b.w / 2, b.y + b.h / 2);
+        ctx.fillText('TNT', b.x + b.w / 2, b.y + b.h / 2 - 4);
+        ctx.font = '900 8px sans-serif';
+        ctx.fillText('☠️', b.x + b.w / 2, b.y + b.h / 2 + 8);
       }
     });
 
@@ -2144,6 +2248,13 @@
     requestAnimationFrame(loop);
   }
 
+  document.getElementById('hud-lives-btn').addEventListener('click', () => {
+    if (lives < maxLives) {
+      requestRewardedAd();
+    } else {
+      showToast(lang === 'tr' ? '❤️ Canların zaten dolu (5 / 5)!' : '❤️ Lives are already full (5 / 5)!');
+    }
+  });
   document.getElementById('btn-map').addEventListener('click', () => openPathMap(level, level));
   document.getElementById('btn-restart').addEventListener('click', () => buildLevel(level));
   document.getElementById('btn-sound').addEventListener('click', (e) => {
@@ -2178,7 +2289,7 @@
   });
 
   resize();
-  syncAndroidScore();
+  syncState();
   openPathMap(level, level);
   loop();
 })();
