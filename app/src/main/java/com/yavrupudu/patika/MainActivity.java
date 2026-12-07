@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 currentScore = Math.max(0, score);
                 scoreView.setText("PUAN: " + currentScore);
+                scoreView.bringToFront();
             });
         }
 
@@ -33,6 +34,7 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 currentScore = Math.max(0, currentScore + points);
                 scoreView.setText("PUAN: " + currentScore);
+                scoreView.bringToFront();
             });
         }
     }
@@ -78,7 +80,7 @@ public class MainActivity extends Activity {
                         "let lastVal = null;" +
                         "function syncScore(){" +
                         "  try {" +
-                        "    let candidates = [window.score, window.puan, window.currentScore, window.totalScore];" +
+                        "    let candidates = [window.score, window.puan, window.currentScore, window.totalScore, window.points];" +
                         "    for (let i = 0; i < candidates.length; i++) {" +
                         "      if (typeof candidates[i] === 'number' && !isNaN(candidates[i]) && candidates[i] !== lastVal) {" +
                         "        lastVal = candidates[i];" +
@@ -89,7 +91,7 @@ public class MainActivity extends Activity {
                         "    let els = document.querySelectorAll('*');" +
                         "    for (let j = 0; j < els.length; j++) {" +
                         "      let txt = (els[j].innerText || '').trim();" +
-                        "      let m = txt.match(/^(?:PUAN|SKOR|SCORE)\\s*[:\\-]?\\s*(\\d+)$/i);" +
+                        "      let m = txt.match(/(?:PUAN|SKOR|SCORE)\\s*[:\\-]?\\s*(\\d+)/i);" +
                         "      if (m) {" +
                         "        let n = parseInt(m[1], 10);" +
                         "        if (!isNaN(n) && n !== lastVal) {" +
@@ -101,7 +103,7 @@ public class MainActivity extends Activity {
                         "    }" +
                         "  } catch(e) {}" +
                         "}" +
-                        "setInterval(syncScore, 400);" +
+                        "setInterval(syncScore, 350);" +
                         "})();";
                     view.loadUrl(hookJs);
                 }
@@ -113,10 +115,11 @@ public class MainActivity extends Activity {
             scoreView.setTextSize(13f);
             scoreView.setTypeface(Typeface.DEFAULT_BOLD);
             scoreView.setSingleLine(true);
+            scoreView.setElevation(20f);
             scoreView.setPadding(24, 10, 24, 10);
 
             GradientDrawable bg = new GradientDrawable();
-            bg.setColor(Color.parseColor("#CC1B2432"));
+            bg.setColor(Color.parseColor("#E61B2432"));
             bg.setCornerRadius(24f);
             bg.setStroke(2, Color.parseColor("#FFD166"));
             scoreView.setBackground(bg);
@@ -126,11 +129,12 @@ public class MainActivity extends Activity {
                     ViewGroup.LayoutParams.WRAP_CONTENT
             );
             scoreParams.gravity = Gravity.TOP | Gravity.END;
-            scoreParams.setMargins(16, 120, 20, 16);
+            scoreParams.setMargins(16, 130, 24, 16);
             scoreView.setLayoutParams(scoreParams);
 
             root.addView(wv);
             root.addView(scoreView);
+            scoreView.bringToFront();
             setContentView(root);
 
             wv.loadUrl("file:///android_asset/index.html");
