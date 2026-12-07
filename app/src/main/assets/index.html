@@ -17,8 +17,8 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: #5ec8f8;
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+    background: #0f172a;
+    font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
   }
   #game-container {
     position: relative;
@@ -32,14 +32,14 @@
     height: 100%;
   }
 
-  /* Üst HUD Bar */
+  /* Üst HUD */
   #top-hud {
     position: absolute;
-    top: 10px;
-    left: 8px;
-    right: 8px;
+    top: 12px;
+    left: 10px;
+    right: 10px;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 6px;
     z-index: 20;
@@ -54,7 +54,7 @@
   .hud-right {
     flex-direction: column;
     align-items: flex-end;
-    gap: 4px;
+    gap: 5px;
   }
   .hud-right-row {
     display: flex;
@@ -62,117 +62,121 @@
     gap: 6px;
   }
   .icon-btn {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    border: 2.5px solid #8a4b08;
-    background: linear-gradient(180deg, #ffd54f 0%, #f59e0b 100%);
-    box-shadow: 0 3px 0 #78350f;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.45);
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.3);
     font-size: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #3b1d04;
-    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
   }
   .icon-btn:active {
     transform: translateY(2px);
-    box-shadow: 0 1px 0 #78350f;
+    box-shadow: 0 2px 0 #78350f;
   }
   .pill-box {
     height: 36px;
-    padding: 0 11px;
+    padding: 0 12px;
     border-radius: 18px;
-    background: #ffffff;
-    border: 2.5px solid #b91c1c;
+    background: linear-gradient(180deg, #ffffff 0%, #fee2e2 100%);
+    border: 2px solid #ef4444;
     color: #991b1b;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 13px;
     display: flex;
     align-items: center;
     gap: 4px;
-    box-shadow: 0 3px 0 rgba(0,0,0,0.2);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.28);
     white-space: nowrap;
   }
   .dark-pill {
     height: 32px;
     padding: 0 12px;
     border-radius: 16px;
-    background: rgba(20, 29, 43, 0.92);
-    border: 2px solid #f59e0b;
+    background: linear-gradient(180deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.95) 100%);
+    border: 1.5px solid #f59e0b;
     color: #fde047;
-    font-weight: 800;
+    font-weight: 900;
     font-size: 12px;
     display: flex;
     align-items: center;
     gap: 5px;
-    box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.32);
     white-space: nowrap;
   }
   .score-pill {
     border-color: #38bdf8;
-    color: #ffffff;
+    color: #f8fafc;
     font-size: 13px;
   }
   .score-pill span {
     color: #fde047;
   }
 
-  /* Güçlendiriciler */
+  /* Güçlendirici Bar */
   #powerup-bar {
     position: absolute;
-    top: 58px;
-    left: 8px;
+    top: 62px;
+    left: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 5px 10px;
-    border-radius: 22px;
-    background: rgba(20, 29, 43, 0.86);
-    border: 2px solid rgba(255,255,255,0.2);
+    padding: 6px 10px;
+    border-radius: 24px;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(6px);
+    border: 1.5px solid rgba(255,255,255,0.22);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.3);
     z-index: 20;
   }
   .pwr-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
-    border: 2px solid #fff;
-    font-size: 16px;
+    border: 2px solid rgba(255,255,255,0.85);
+    font-size: 17px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    position: relative;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.35);
+    transition: transform 0.15s ease;
   }
   .pwr-btn.active {
-    transform: scale(1.15);
-    box-shadow: 0 0 12px #fde047;
+    transform: scale(1.18);
+    box-shadow: 0 0 14px #fde047;
     border-color: #fde047;
   }
   .pwr-btn.used {
-    opacity: 0.35;
+    opacity: 0.3;
     pointer-events: none;
   }
-  #pwr-lightning { background: radial-gradient(circle, #fde047, #d97706); }
-  #pwr-ice { background: radial-gradient(circle, #7dd3fc, #0284c7); }
-  #pwr-bomb { background: radial-gradient(circle, #475569, #0f172a); }
+  #pwr-lightning { background: radial-gradient(circle at 30% 30%, #fef08a, #d97706); }
+  #pwr-ice { background: radial-gradient(circle at 30% 30%, #bae6fd, #0284c7); }
+  #pwr-bomb { background: radial-gradient(circle at 30% 30%, #64748b, #0f172a); }
 
-  /* Bilgi Bildirim Bandı */
+  /* Bilgi Bandı */
   #toast-banner {
     position: absolute;
-    top: 102px;
+    top: 108px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 7px 16px;
-    border-radius: 20px;
-    background: rgba(17, 24, 39, 0.92);
-    border: 2px solid #f59e0b;
-    color: #fde047;
+    padding: 8px 18px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+    border: 2px solid #fbbf24;
+    color: #fef08a;
     font-weight: 800;
-    font-size: 12.5px;
+    font-size: 13px;
     z-index: 22;
     white-space: nowrap;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     opacity: 0;
     transition: opacity 0.25s ease;
     pointer-events: none;
@@ -181,10 +185,10 @@
     opacity: 1;
   }
 
-  /* Alt Kontrol Paneli */
+  /* Alt Kontroller */
   #bottom-controls {
     position: absolute;
-    bottom: 12px;
+    bottom: 14px;
     left: 12px;
     right: 12px;
     z-index: 20;
@@ -193,11 +197,12 @@
     gap: 8px;
   }
   #meter-card {
-    background: rgba(17, 24, 39, 0.92);
-    border: 2px solid rgba(255,255,255,0.16);
-    border-radius: 14px;
-    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.92), rgba(30,41,59,0.94));
+    border: 1.5px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    padding: 9px 14px;
     color: #fff;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35);
   }
   .meter-labels {
     display: flex;
@@ -205,12 +210,14 @@
     font-size: 12.5px;
     font-weight: 800;
     margin-bottom: 6px;
+    color: #e2e8f0;
   }
   #power-bar-bg {
     width: 100%;
-    height: 10px;
+    height: 11px;
     border-radius: 6px;
-    background: #334155;
+    background: #0f172a;
+    border: 1px solid rgba(255,255,255,0.12);
     overflow: hidden;
   }
   #power-bar-fill {
@@ -221,28 +228,29 @@
   }
   #launch-btn {
     width: 100%;
-    height: 52px;
-    border-radius: 16px;
-    border: 3px solid #92400e;
-    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-    box-shadow: 0 5px 0 #78350f;
-    color: #291502;
-    font-size: 16px;
+    height: 54px;
+    border-radius: 18px;
+    border: 2.5px solid #fef08a;
+    background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+    box-shadow: 0 5px 0 #7c2d12, 0 8px 18px rgba(0,0,0,0.4);
+    color: #ffffff;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.45);
+    font-size: 16.5px;
     font-weight: 900;
-    letter-spacing: 0.4px;
+    letter-spacing: 0.5px;
     cursor: pointer;
     touch-action: none;
   }
   #launch-btn:active {
     transform: translateY(3px);
-    box-shadow: 0 2px 0 #78350f;
+    box-shadow: 0 2px 0 #7c2d12;
   }
 
-  /* Patika Yolu (Harita) Ekranı */
+  /* Patika Yolu Haritası */
   #path-modal {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, #1e3a2f 0%, #2d5a3c 45%, #3f7a4c 100%);
+    background: linear-gradient(180deg, #064e3b 0%, #065f46 50%, #047857 100%);
     z-index: 50;
     display: flex;
     flex-direction: column;
@@ -256,14 +264,15 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(15, 23, 42, 0.88);
-    border: 2px solid #f59e0b;
-    border-radius: 16px;
-    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+    border: 2px solid #fbbf24;
+    border-radius: 18px;
+    padding: 11px 14px;
     color: #fff;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
   }
   .path-title {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 900;
     color: #fde047;
   }
@@ -276,28 +285,30 @@
     flex: 1;
     width: 100%;
     margin: 10px 0;
-    border-radius: 18px;
-    border: 3px solid #854d0e;
-    background: #86efac;
+    border-radius: 20px;
+    border: 3px solid #fbbf24;
+    box-shadow: inset 0 0 24px rgba(0,0,0,0.25), 0 8px 20px rgba(0,0,0,0.35);
   }
   #path-continue-btn {
     width: 100%;
-    height: 52px;
-    border-radius: 16px;
-    border: 3px solid #14532d;
-    background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-    box-shadow: 0 5px 0 #14532d;
-    color: #052e16;
-    font-size: 16px;
+    height: 54px;
+    border-radius: 18px;
+    border: 2.5px solid #bbf7d0;
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    box-shadow: 0 5px 0 #14532d, 0 8px 18px rgba(0,0,0,0.4);
+    color: #ffffff;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.45);
+    font-size: 16.5px;
     font-weight: 900;
     cursor: pointer;
   }
 
-  /* Bölüm Sonu / Can Bitti Penceresi */
+  /* Sonuç / Reklam Penceresi */
   #result-modal {
     position: absolute;
     inset: 0;
-    background: rgba(15, 23, 42, 0.78);
+    background: rgba(9, 13, 22, 0.82);
+    backdrop-filter: blur(5px);
     z-index: 45;
     display: flex;
     align-items: center;
@@ -309,14 +320,14 @@
   }
   .result-card {
     width: 100%;
-    max-width: 340px;
-    background: #1e293b;
-    border: 3px solid #f59e0b;
-    border-radius: 22px;
-    padding: 20px;
+    max-width: 350px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 2.5px solid #fbbf24;
+    border-radius: 24px;
+    padding: 22px;
     text-align: center;
     color: #fff;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.55);
   }
   .result-card h2 {
     font-size: 22px;
@@ -327,7 +338,7 @@
     font-size: 14px;
     color: #e2e8f0;
     margin-bottom: 14px;
-    line-height: 1.4;
+    line-height: 1.45;
   }
   .result-score {
     font-size: 18px;
@@ -337,14 +348,63 @@
   }
   .modal-btn {
     width: 100%;
-    height: 46px;
-    border-radius: 14px;
+    height: 48px;
+    border-radius: 15px;
     border: none;
-    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-    color: #291502;
+    background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.5);
     font-weight: 900;
     font-size: 15px;
     cursor: pointer;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 0 #78350f;
+  }
+  .modal-btn.secondary {
+    background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+    box-shadow: 0 4px 0 #075985;
+  }
+  .modal-btn.hidden {
+    display: none;
+  }
+
+  /* 1000. Bölüm Final Sahnesi */
+  #finale-modal {
+    position: absolute;
+    inset: 0;
+    background: #000000;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+  }
+  #finale-modal.hidden {
+    display: none;
+  }
+  #finale-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #finale-replay-btn {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 14px 28px;
+    border-radius: 18px;
+    border: 2px solid #fde047;
+    background: linear-gradient(180deg, #dc2626 0%, #7f1d1d 100%);
+    color: #fef08a;
+    font-size: 15px;
+    font-weight: 900;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.6);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.8s ease;
+  }
+  #finale-replay-btn.visible {
+    opacity: 1;
+    pointer-events: auto;
   }
 </style>
 </head>
@@ -363,7 +423,7 @@
     <div class="hud-right">
       <div class="hud-right-row">
         <div class="pill-box">❤️ <span id="hud-lives">5 / 5</span></div>
-        <div class="dark-pill" id="hud-level">BÖLÜM 1</div>
+        <div class="dark-pill" id="hud-level">BÖLÜM 1 / 1000</div>
       </div>
       <div class="dark-pill score-pill">⭐ <span id="hud-score-label">PUAN:</span> <span id="hud-score">0</span></div>
     </div>
@@ -376,17 +436,17 @@
     <button class="pwr-btn" id="pwr-bomb" title="Mega Bomba">💣</button>
   </div>
 
-  <!-- Bildirim -->
+  <!-- Bilgi Bandı -->
   <div id="toast-banner"></div>
 
   <!-- Alt Kontroller -->
   <div id="bottom-controls">
     <div id="meter-card">
       <div class="meter-labels">
-        <span id="lbl-power">GÜÇ: %0</span>
-        <span id="lbl-angle">AÇI: 35°</span>
+        <span id="lbl-power">GÜÇ: %55</span>
+        <span id="lbl-angle">AÇI: 35° (Ekranda Yukarı/Aşağı Sürükle)</span>
       </div>
-      <div id="power-bar-bg"><div id="power-bar-fill"></div></div>
+      <div id="power-bar-bg"><div id="power-bar-fill" style="width:55%"></div></div>
     </div>
     <button id="launch-btn">BASILI TUT VE FIRLAT 🚀</button>
   </div>
@@ -396,56 +456,137 @@
     <div class="path-header">
       <div>
         <div class="path-title" id="path-header-title">🦌 YAVRU PUDU - PATİKA YOLCULUĞU</div>
-        <div class="path-sub" id="path-header-sub">Patikada ilerle, dev kuleleri ve halatlı gülleleri aş!</div>
+        <div class="path-sub" id="path-header-sub">1000. Bölümdeki ailesine ulaşmak için patikada ilerle!</div>
       </div>
       <div class="dark-pill score-pill">⭐ <span id="path-score">0</span></div>
     </div>
     <canvas id="path-canvas"></canvas>
-    <button id="path-continue-btn">PATİKADA İLERLE (BÖLÜM 1) ▶</button>
+    <button id="path-continue-btn">PATİKADA İLERLE (BÖLÜM 1 / 1000) ▶</button>
   </div>
 
-  <!-- Sonuç Penceresi -->
+  <!-- Bölüm Sonu / Can Bitti Penceresi -->
   <div id="result-modal" class="hidden">
     <div class="result-card">
       <h2 id="res-title">BÖLÜM TAMAMLANDI!</h2>
-      <p id="res-desc">Tüm hedefler temizlendi, patikada bir adım daha yükseldin!</p>
+      <p id="res-desc">Yavru Pudu patikada bir adım daha yükseliyor!</p>
       <div class="result-score" id="res-score">TOPLAM PUAN: 0</div>
-      <button class="modal-btn" id="res-btn">PATİKA YOLUNA ÇIK 🦌</button>
+      <button class="modal-btn secondary hidden" id="res-ad-btn">🎬 REKLAM İZLE (+5 CAN DOLDUR)</button>
+      <button class="modal-btn" id="res-btn">PATİKA YOLUNDA İLERLE 🦌</button>
     </div>
+  </div>
+
+  <!-- 1000. Bölüm Final Sahnesi -->
+  <div id="finale-modal" class="hidden">
+    <canvas id="finale-canvas"></canvas>
+    <button id="finale-replay-btn">YENİ YOLCULUĞA BAŞLA (BÖLÜM 1) 🦌</button>
   </div>
 </div>
 
 <script>
 (() => {
+  const MAX_LEVEL = 1000;
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const pathCanvas = document.getElementById('path-canvas');
   const pctx = pathCanvas.getContext('2d');
+  const finaleCanvas = document.getElementById('finale-canvas');
+  const fctx = finaleCanvas.getContext('2d');
 
-  // Dil & Durum
   let lang = 'tr';
   let soundOn = true;
-  let level = parseInt(localStorage.getItem('pudu_level') || '1', 10);
+  let level = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('pudu_level') || '1', 10)));
   let score = parseInt(localStorage.getItem('pudu_score') || '0', 10);
-  let maxLives = 5;
+  const maxLives = 5;
   let lives = 5;
 
-  // Ses Motoru (Web Audio API)
+  // Ses Motoru & Gerçekçi "Meee!" Fırlatma Sesi
   let audioCtx = null;
-  function playTone(freq, type, duration, vol = 0.15) {
-    if (!soundOn) return;
+  function unlockAudio() {
     try {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('touchstart', unlockAudio, { passive: true });
+  window.addEventListener('mousedown', unlockAudio);
+
+  function playMeeSound() {
+    if (!soundOn) return;
+    unlockAudio();
+    if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
+      const dur = 0.44;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+      const masterGain = audioCtx.createGain();
+
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(340, now);
+      osc1.frequency.linearRampToValueAtTime(385, now + 0.12);
+      osc1.frequency.exponentialRampToValueAtTime(295, now + dur);
+
+      osc2.frequency.setValueAtTime(344, now);
+      osc2.frequency.linearRampToValueAtTime(390, now + 0.12);
+      osc2.frequency.exponentialRampToValueAtTime(299, now + dur);
+
+      // Meleme titremesi (vibrato)
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(29, now);
+      lfoGain.gain.setValueAtTime(14, now);
+      lfo.connect(lfoGain);
+      lfoGain.connect(osc1.frequency);
+      lfoGain.connect(osc2.frequency);
+
+      // Ses rengi filtresi
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(760, now);
+      filter.Q.setValueAtTime(2.8, now);
+
+      masterGain.gain.setValueAtTime(0.001, now);
+      masterGain.gain.linearRampToValueAtTime(0.28, now + 0.04);
+      masterGain.gain.setValueAtTime(0.25, now + dur - 0.1);
+      masterGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(masterGain);
+      masterGain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      lfo.start(now);
+      osc1.stop(now + dur);
+      osc2.stop(now + dur);
+      lfo.stop(now + dur);
+    } catch (e) {}
+  }
+
+  function playTone(freq, type, duration, vol = 0.16) {
+    if (!soundOn) return;
+    unlockAudio();
+    if (!audioCtx) return;
+    try {
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+      osc.start(now);
+      osc.stop(now + duration);
     } catch (e) {}
   }
 
@@ -462,15 +603,28 @@
     } catch (e) {}
   }
 
+  // Ödüllü reklam geri dönüşleri
+  window.onAdRewardEarned = function() {
+    lives = maxLives;
+    levelFailed = false;
+    document.getElementById('result-modal').classList.add('hidden');
+    updateHUD();
+    resetPudu();
+    showToast(lang === 'tr' ? '🎬 Ödül Alındı: 5 Can Dolduruldu!' : '🎬 Reward Earned: 5 Lives Refilled!');
+  };
+
+  window.onAdRewardLoading = function() {
+    showToast(lang === 'tr' ? '⏳ Reklam hazırlanıyor, birkaç saniye sonra tekrar bas!' : '⏳ Ad loading, tap again in a few seconds!');
+  };
+
   function addPoints(pts, x, y, color = '#fde047') {
     score += pts;
     syncAndroidScore();
     if (x !== undefined && y !== undefined) {
       floatingTexts.push({
         text: '+' + pts,
-        x,
-        y,
-        vy: -1.4,
+        x, y,
+        vy: -1.5,
         alpha: 1,
         color
       });
@@ -483,55 +637,62 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
   }
 
-  // Dünya & Fizik Değişkenleri
+  // Sahne & Fizik
+  let dpr = Math.min(window.devicePixelRatio || 1, 3);
   let W = window.innerWidth;
   let H = window.innerHeight;
-  let groundY = H * 0.76;
+  let groundY = Math.round(H * 0.75);
   let worldWidth = 1100;
   let cameraX = 0;
+  let previewPanTimer = 0;
+  let screenShake = 0;
 
   let blocks = [];
   let targets = [];
   let particles = [];
+  let shockwaves = [];
   let floatingTexts = [];
-  let wreckingBall = null; // Her 5 seviyede bir halata bağlı gülle
+  let wreckingBall = null;
 
-  // Fırlatma & Pudu
-  const sling = { x: 115, y: 0 };
+  const sling = { x: 112, y: 0 };
   let pudu = {
-    x: 115,
+    x: 112,
     y: 0,
     vx: 0,
     vy: 0,
-    r: 18,
+    r: 19,
     flying: false,
     trail: [],
-    settledTimer: 0
+    settledTimer: 0,
+    animTime: 0
   };
 
-  let aimAngle = 36; // Derece
-  let aimPower = 0;  // 0 - 100
+  let aimAngle = 35; // + yukarı, - aşağı
+  let aimPower = 55;
   let charging = false;
   let chargeDir = 1;
-  let angleSweepDir = 1;
   let selectedPowerup = null;
   let usedPowerups = { lightning: false, ice: false, bomb: false };
   let levelCleared = false;
   let levelFailed = false;
 
-  // Patika Yolu Animasyonu
   let pathAnimProgress = 1;
   let pathFromLevel = level;
   let pathToLevel = level;
 
   function resize() {
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     groundY = Math.round(H * 0.75);
-    sling.y = groundY - 58;
+    sling.y = groundY - 62;
     if (!pudu.flying) {
       pudu.x = sling.x;
       pudu.y = sling.y;
@@ -542,7 +703,6 @@
   }
   window.addEventListener('resize', resize);
 
-  // Blok Oluşturma Yardımcısı
   function addBlock(x, y, w, h, type) {
     const hpMap = { glass: 34, wood: 85, stone: 175, tnt: 22 };
     blocks.push({
@@ -565,11 +725,11 @@
     });
   }
 
-  // Bölüme Göre Büyüyen, Genişleyen ve Çeşitlenen Kale Oluşturucu
   function buildLevel(lvl) {
     blocks = [];
     targets = [];
     particles = [];
+    shockwaves = [];
     floatingTexts = [];
     wreckingBall = null;
     levelCleared = false;
@@ -581,26 +741,26 @@
     updateHUD();
 
     const isWreckingLevel = (lvl % 5 === 0);
-    // Seviye arttıkça savaş alanı enlemesine genişler
-    const extraWidth = Math.min(650, Math.floor((lvl - 1) / 2) * 55);
-    worldWidth = Math.max(W + 120, 820 + extraWidth);
-    cameraX = 0;
+    const extraWidth = Math.min(900, Math.floor((lvl - 1) / 2) * 58);
+    worldWidth = Math.max(W + 140, 860 + extraWidth);
+    cameraX = Math.max(0, worldWidth - W);
+    previewPanTimer = 55; // Bölüm başında kaleyi gösterip sapana kayar
 
     const baseStartX = Math.max(430, W * 0.56);
 
     if (isWreckingLevel) {
-      // HER 5 SEVİYEDE BİR: HALATA BAĞLI DEV GÜLLE + DEVA KALE
-      const floors = Math.min(5, 3 + Math.floor(lvl / 10));
-      const cols = Math.min(4, 2 + Math.floor(lvl / 10));
+      // HER 5 SEVİYEDE BİR: HALATLI GÜLLE + BÜYÜYEN DEV KALE
+      const floors = Math.min(6, 3 + Math.floor(lvl / 15));
+      const cols = Math.min(5, 2 + Math.floor(lvl / 20));
       const colW = 74;
-      const floorH = 68;
-      const startX = baseStartX + 40;
+      const floorH = 66;
+      const startX = baseStartX + 45;
 
       for (let c = 0; c < cols; c++) {
         const cx = startX + c * colW;
         for (let f = 0; f < floors; f++) {
           const fy = groundY - (f + 1) * floorH;
-          const pillarMat = (f === 0) ? 'stone' : (f % 2 === 0 ? 'wood' : 'glass');
+          const pillarMat = (f === 0) ? 'stone' : ((f + c) % 2 === 0 ? 'wood' : 'glass');
           addBlock(cx, fy + 14, 14, floorH - 14, pillarMat);
           addBlock(cx + colW - 14, fy + 14, 14, floorH - 14, pillarMat);
           addBlock(cx - 2, fy, colW + 4, 14, f === floors - 1 ? 'stone' : 'wood');
@@ -610,23 +770,22 @@
           }
         }
       }
-      // Kale yanına TNT
+
       addBlock(startX - 42, groundY - 34, 34, 34, 'tnt');
       addBlock(startX + cols * colW + 8, groundY - 34, 34, 34, 'tnt');
 
-      // Yukarıda Halata Bağlı Dev Demir Gülle
       const fortressCenterX = startX + (cols * colW) / 2;
-      const anchorX = fortressCenterX - 65;
-      const anchorY = Math.max(85, groundY - floors * floorH - 190);
+      const anchorX = fortressCenterX - 68;
+      const anchorY = Math.max(82, groundY - floors * floorH - 185);
       const ropeLen = Math.min(165, groundY - floors * floorH - anchorY - 26);
 
       wreckingBall = {
         anchorX,
         anchorY,
         ropeLen: Math.max(95, ropeLen),
-        angle: -0.32,
-        vAngle: 0.012,
-        r: 25,
+        angle: -0.34,
+        vAngle: 0.013,
+        r: 26,
         cut: false,
         x: anchorX,
         y: anchorY + 110,
@@ -635,19 +794,19 @@
       };
 
       showToast(lang === 'tr'
-        ? `⛓️ BÖLÜM ${lvl}: Halatı kes veya gülleye vur!`
+        ? `⛓️ BÖLÜM ${lvl}: Halatı kes veya dev gülleye vur!`
         : `⛓️ LEVEL ${lvl}: Cut the rope or hit the wrecking ball!`);
     } else {
-      // NORMAL BÖLÜMLER: ENLEMESİNE VE BOYLAMASINA BÜYÜYEN ÇEŞİTLİ YAPILAR
-      const towerCount = Math.min(3, 1 + Math.floor((lvl + 1) / 3)); // 1 -> 2 -> 3 kule yan yana
-      const maxFloors = Math.min(5, 2 + Math.floor(lvl / 3));        // 2 -> 3 -> 4 -> 5 kat yükseklik
+      // ENİNE VE BOYUNA BÜYÜYEN ÇEŞİTLİ KALELER (1 - 1000)
+      const towerCount = Math.min(4, 1 + Math.floor((lvl + 1) / 3));
+      const maxFloors = Math.min(6, 2 + Math.floor(lvl / 4));
       const colW = 72;
-      const floorH = 66;
+      const floorH = 65;
 
       for (let t = 0; t < towerCount; t++) {
-        const towerX = baseStartX + t * (colW * 1.65 + 48);
+        const towerX = baseStartX + t * (colW * 1.7 + 44);
         const floors = Math.max(2, maxFloors - (t % 2));
-        const widthUnits = (lvl >= 4 && t === 0) ? 2 : 1;
+        const widthUnits = (lvl >= 4 && t % 2 === 0) ? 2 : 1;
 
         for (let u = 0; u < widthUnits; u++) {
           const ux = towerX + u * colW;
@@ -655,29 +814,21 @@
             const fy = groundY - (f + 1) * floorH;
             let mat = 'wood';
             if (lvl >= 3 && f === 0) mat = 'stone';
-            else if ((lvl + f + u) % 3 === 0) mat = 'glass';
+            else if ((lvl + f + u + t) % 3 === 0) mat = 'glass';
 
             addBlock(ux, fy + 14, 14, floorH - 14, mat);
             addBlock(ux + colW - 14, fy + 14, 14, floorH - 14, mat);
             addBlock(ux - 2, fy, colW + 4, 14, f % 2 === 1 ? 'glass' : 'wood');
 
-            // Hedef yerleştirme
             if (f === 0 || (f === floors - 1 && u === 0) || (lvl >= 6 && f === 1)) {
               addTarget(ux + colW / 2, fy + floorH - 17, lvl >= 7 && f === 0 && u === 0);
             }
           }
         }
 
-        // Kule aralarına veya önüne TNT
         if (t === 0 || lvl >= 4) {
           addBlock(towerX - 38, groundY - 34, 34, 34, 'tnt');
         }
-      }
-
-      if (lvl > 1) {
-        showToast(lang === 'tr'
-          ? `5 Can Dolduruldu! ❤️❤️❤️❤️❤️`
-          : `5 Lives Refilled! ❤️❤️❤️❤️❤️`);
       }
     }
 
@@ -692,18 +843,22 @@
     pudu.flying = false;
     pudu.trail = [];
     pudu.settledTimer = 0;
-    aimPower = 0;
-    document.getElementById('power-bar-fill').style.width = '0%';
-    document.getElementById('lbl-power').textContent = (lang === 'tr' ? 'GÜÇ: %0' : 'POWER: 0%');
-    cameraX = 0;
+    updateAimDisplay();
+  }
+
+  function updateAimDisplay() {
+    document.getElementById('power-bar-fill').style.width = `${Math.round(aimPower)}%`;
+    document.getElementById('lbl-power').textContent = (lang === 'tr' ? `GÜÇ: %${Math.round(aimPower)}` : `POWER: ${Math.round(aimPower)}%`);
+    const dirHint = lang === 'tr' ? ' (Ekranda Yukarı/Aşağı Sürükle)' : ' (Drag Up/Down on Screen)';
+    document.getElementById('lbl-angle').textContent = (lang === 'tr' ? `AÇI: ${Math.round(aimAngle)}°${dirHint}` : `ANGLE: ${Math.round(aimAngle)}°${dirHint}`);
   }
 
   function updateHUD() {
     document.getElementById('hud-lives').textContent = `${lives} / ${maxLives}`;
-    document.getElementById('hud-level').textContent = lang === 'tr' ? `BÖLÜM ${level}` : `LEVEL ${level}`;
+    document.getElementById('hud-level').textContent = lang === 'tr' ? `BÖLÜM ${level} / ${MAX_LEVEL}` : `LEVEL ${level} / ${MAX_LEVEL}`;
     document.getElementById('hud-score-label').textContent = lang === 'tr' ? 'PUAN:' : 'SCORE:';
     document.getElementById('hud-score').textContent = score;
-    document.getElementById('lbl-angle').textContent = (lang === 'tr' ? `AÇI: ${Math.round(aimAngle)}°` : `ANGLE: ${Math.round(aimAngle)}°`);
+    updateAimDisplay();
     document.getElementById('launch-btn').textContent = lang === 'tr' ? 'BASILI TUT VE FIRLAT 🚀' : 'HOLD & LAUNCH 🚀';
   }
 
@@ -715,7 +870,6 @@
     });
   }
 
-  // Güçlendirici Seçimi
   ['lightning', 'ice', 'bomb'].forEach(key => {
     document.getElementById('pwr-' + key).addEventListener('click', () => {
       if (usedPowerups[key]) return;
@@ -724,7 +878,7 @@
       } else {
         selectedPowerup = (selectedPowerup === key) ? null : key;
         updatePowerupUI();
-        playTone(520, 'sine', 0.1);
+        playTone(540, 'sine', 0.1);
       }
     });
   });
@@ -737,20 +891,22 @@
 
     if (key === 'lightning') {
       pudu.vx *= 1.65;
-      pudu.vy *= 1.35;
-      playTone(880, 'sawtooth', 0.2);
-      spawnBurst(pudu.x, pudu.y, '#fde047', 16);
+      pudu.vy *= 1.3;
+      playTone(880, 'sawtooth', 0.22);
+      spawnBurst(pudu.x, pudu.y, '#fde047', 18);
+      shockwaves.push({ x: pudu.x, y: pudu.y, r: 10, maxR: 90, alpha: 0.9, color: '#fde047' });
     } else if (key === 'ice') {
       playTone(740, 'triangle', 0.25);
-      spawnBurst(pudu.x, pudu.y, '#38bdf8', 22);
+      spawnBurst(pudu.x, pudu.y, '#38bdf8', 24);
+      shockwaves.push({ x: pudu.x, y: pudu.y, r: 12, maxR: 150, alpha: 0.9, color: '#38bdf8' });
       blocks.forEach(b => {
         const d = Math.hypot((b.x + b.w / 2) - pudu.x, (b.y + b.h / 2) - pudu.y);
-        if (d < 150) {
-          damageBlock(b, b.type === 'glass' ? 200 : 85);
+        if (d < 155) {
+          damageBlock(b, b.type === 'glass' ? 220 : 90);
         }
       });
     } else if (key === 'bomb') {
-      triggerExplosion(pudu.x, pudu.y, 145, 220);
+      triggerExplosion(pudu.x, pudu.y, 150, 230);
     }
   }
 
@@ -758,9 +914,10 @@
   const launchBtn = document.getElementById('launch-btn');
   function startCharge(e) {
     e.preventDefault();
+    unlockAudio();
     if (pudu.flying || lives <= 0 || levelCleared) return;
     charging = true;
-    aimPower = 12;
+    previewPanTimer = 0;
   }
   function releaseCharge(e) {
     if (e) e.preventDefault();
@@ -773,44 +930,67 @@
   launchBtn.addEventListener('mousedown', startCharge);
   window.addEventListener('mouseup', releaseCharge);
 
-  // Ekranda Sürükleyerek Nişan Alma Desteği
-  let draggingCanvas = false;
+  // DOĞRUDAN YÖNLENDİRMELİ NİŞAN ALMA (Yukarı sürükle = Yukarı ok, Aşağı sürükle = Aşağı ok)
+  let draggingAim = false;
+  function updateDirectAim(clientX, clientY) {
+    const slingScreenX = sling.x - cameraX;
+    const slingScreenY = sling.y;
+
+    // Parmağın sapan merkezine göre gerçek yönü:
+    // Parmak yukarıdaysa (clientY < slingScreenY) dy pozitif -> ok YUKARI döner!
+    // Parmak aşağıdaysa (clientY > slingScreenY) dy negatif -> ok AŞAĞI iner!
+    const dx = Math.max(35, clientX - slingScreenX);
+    const dy = slingScreenY - clientY;
+
+    const rawDeg = Math.atan2(dy, dx) * (180 / Math.PI);
+    aimAngle = Math.max(-18, Math.min(72, rawDeg));
+
+    const dist = Math.hypot(clientX - slingScreenX, clientY - slingScreenY);
+    aimPower = Math.max(20, Math.min(100, (dist / (W * 0.62)) * 100));
+    updateAimDisplay();
+  }
+
   canvas.addEventListener('touchstart', (e) => {
+    unlockAudio();
     if (pudu.flying || lives <= 0 || levelCleared) return;
     const t = e.touches[0];
-    if (t.clientY < groundY + 20 && t.clientY > 110) {
-      draggingCanvas = true;
-      updateAimFromPoint(t.clientX, t.clientY);
+    if (t.clientY > 105 && t.clientY < H - 125) {
+      draggingAim = true;
+      previewPanTimer = 0;
+      updateDirectAim(t.clientX, t.clientY);
     }
   }, { passive: true });
 
   canvas.addEventListener('touchmove', (e) => {
-    if (!draggingCanvas) return;
+    if (!draggingAim) return;
     const t = e.touches[0];
-    updateAimFromPoint(t.clientX, t.clientY);
+    updateDirectAim(t.clientX, t.clientY);
   }, { passive: true });
 
   canvas.addEventListener('touchend', () => {
-    if (!draggingCanvas) return;
-    draggingCanvas = false;
-    if (aimPower > 15) firePudu();
+    if (!draggingAim) return;
+    draggingAim = false;
   });
 
-  function updateAimFromPoint(cx, cy) {
-    const dx = Math.max(20, (sling.x - cameraX) + 140 - cx);
-    const dy = Math.max(10, cy - sling.y);
-    const rawAngle = Math.atan2(dy, dx) * (180 / Math.PI);
-    aimAngle = Math.max(10, Math.min(72, rawAngle));
-    const dist = Math.hypot(dx, dy);
-    aimPower = Math.max(18, Math.min(100, (dist / 160) * 100));
-    document.getElementById('power-bar-fill').style.width = `${Math.round(aimPower)}%`;
-    document.getElementById('lbl-power').textContent = (lang === 'tr' ? `GÜÇ: %${Math.round(aimPower)}` : `POWER: ${Math.round(aimPower)}%`);
-    document.getElementById('lbl-angle').textContent = (lang === 'tr' ? `AÇI: ${Math.round(aimAngle)}°` : `ANGLE: ${Math.round(aimAngle)}°`);
-  }
+  canvas.addEventListener('mousedown', (e) => {
+    unlockAudio();
+    if (pudu.flying || lives <= 0 || levelCleared) return;
+    if (e.clientY > 105 && e.clientY < H - 125) {
+      draggingAim = true;
+      previewPanTimer = 0;
+      updateDirectAim(e.clientX, e.clientY);
+    }
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (draggingAim) updateDirectAim(e.clientX, e.clientY);
+  });
+  window.addEventListener('mouseup', () => {
+    draggingAim = false;
+  });
 
   function firePudu() {
     if (pudu.flying || lives <= 0) return;
-    const speed = 9 + (aimPower / 100) * 18.5;
+    const speed = 10 + (aimPower / 100) * 18.5;
     const rad = aimAngle * (Math.PI / 180);
     pudu.vx = Math.cos(rad) * speed;
     pudu.vy = -Math.sin(rad) * speed;
@@ -818,7 +998,10 @@
     pudu.settledTimer = 0;
     lives--;
     updateHUD();
-    playTone(320, 'triangle', 0.18);
+
+    // Fırlatma anında gerçekçi "Meee!" sesi
+    playMeeSound();
+    spawnBurst(sling.x, sling.y, '#fef08a', 10);
 
     if (selectedPowerup) {
       const p = selectedPowerup;
@@ -828,26 +1011,27 @@
     }
   }
 
-  // Patlama & Hasar Fonksiyonları
   function spawnBurst(x, y, color, count = 12) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 1.5 + Math.random() * 5.5;
+      const sp = 1.8 + Math.random() * 6;
       particles.push({
         x, y,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp - 1.5,
-        r: 3 + Math.random() * 4,
+        r: 3 + Math.random() * 4.5,
         color,
-        life: 32 + Math.random() * 18
+        life: 32 + Math.random() * 20
       });
     }
   }
 
   function triggerExplosion(x, y, radius, power) {
-    playTone(110, 'sawtooth', 0.35, 0.25);
-    spawnBurst(x, y, '#ef4444', 24);
-    spawnBurst(x, y, '#fde047', 16);
+    screenShake = 14;
+    playTone(95, 'sawtooth', 0.38, 0.28);
+    spawnBurst(x, y, '#ef4444', 26);
+    spawnBurst(x, y, '#fde047', 18);
+    shockwaves.push({ x, y, r: 10, maxR: radius, alpha: 0.95, color: '#fbbf24' });
 
     blocks.forEach(b => {
       const bx = b.x + b.w / 2;
@@ -855,8 +1039,8 @@
       const dist = Math.hypot(bx - x, by - y);
       if (dist < radius) {
         const factor = 1 - dist / radius;
-        b.vx += ((bx - x) / (dist || 1)) * 9 * factor;
-        b.vy -= 7 * factor;
+        b.vx += ((bx - x) / (dist || 1)) * 9.5 * factor;
+        b.vy -= 7.5 * factor;
         damageBlock(b, power * factor);
       }
     });
@@ -877,12 +1061,12 @@
       const cy = b.y + b.h / 2;
       if (b.type === 'tnt') {
         addPoints(300, cx, cy, '#f87171');
-        triggerExplosion(cx, cy, 155, 240);
+        triggerExplosion(cx, cy, 160, 245);
       } else {
         const pts = b.type === 'stone' ? 150 : (b.type === 'wood' ? 90 : 60);
-        const col = b.type === 'stone' ? '#94a3b8' : (b.type === 'wood' ? '#d97706' : '#7dd3fc');
+        const col = b.type === 'stone' ? '#cbd5e1' : (b.type === 'wood' ? '#f59e0b' : '#7dd3fc');
         addPoints(pts, cx, cy, col);
-        spawnBurst(cx, cy, col, 10);
+        spawnBurst(cx, cy, col, 12);
         playTone(210, 'square', 0.09, 0.1);
       }
     }
@@ -892,13 +1076,12 @@
     if (t.hp <= 0) return;
     t.hp -= dmg;
     if (t.hp <= 0) {
-      addPoints(500, t.x, t.y - 10, '#4ade80');
-      spawnBurst(t.x, t.y, '#22c55e', 18);
-      playTone(620, 'sine', 0.22, 0.18);
+      addPoints(500, t.x, t.y - 12, '#4ade80');
+      spawnBurst(t.x, t.y, '#22c55e', 20);
+      playTone(640, 'sine', 0.22, 0.18);
     }
   }
 
-  // Çarpışma Kontrolü (Daire - Dikdörtgen)
   function circleRectCollide(cx, cy, cr, rx, ry, rw, rh) {
     const closestX = Math.max(rx, Math.min(cx, rx + rw));
     const closestY = Math.max(ry, Math.min(cy, ry + rh));
@@ -907,7 +1090,6 @@
     return (dx * dx + dy * dy) <= (cr * cr);
   }
 
-  // Çizgi - Daire Çarpışması (Halat Kesme)
   function lineCircleCollide(x1, y1, x2, y2, cx, cy, cr) {
     const dx = x2 - x1;
     const dy = y2 - y1;
@@ -920,24 +1102,27 @@
     return Math.hypot(cx - projX, cy - projY) <= cr;
   }
 
-  // Ana Fizik Güncelleme Döngüsü
   function update() {
-    // Basılı tutarken güç ve açı salınımı
-    if (charging) {
-      aimPower += 1.65 * chargeDir;
-      if (aimPower >= 100) { aimPower = 100; chargeDir = -1; }
-      if (aimPower <= 12) { aimPower = 12; chargeDir = 1; }
+    pudu.animTime += 0.12;
+    if (screenShake > 0) screenShake *= 0.85;
 
-      aimAngle += 0.65 * angleSweepDir;
-      if (aimAngle >= 64) { aimAngle = 64; angleSweepDir = -1; }
-      if (aimAngle <= 16) { aimAngle = 16; angleSweepDir = 1; }
-
-      document.getElementById('power-bar-fill').style.width = `${Math.round(aimPower)}%`;
-      document.getElementById('lbl-power').textContent = (lang === 'tr' ? `GÜÇ: %${Math.round(aimPower)}` : `POWER: ${Math.round(aimPower)}%`);
-      document.getElementById('lbl-angle').textContent = (lang === 'tr' ? `AÇI: ${Math.round(aimAngle)}°` : `ANGLE: ${Math.round(aimAngle)}°`);
+    // Bölüm başı kale önizleme kamerası
+    if (!pudu.flying && previewPanTimer > 0) {
+      previewPanTimer--;
+      if (previewPanTimer === 0) {
+        // Sapana geri kay
+      }
+    } else if (!pudu.flying) {
+      cameraX += (0 - cameraX) * 0.1;
     }
 
-    // Halatlı Gülle Fiziği
+    if (charging) {
+      aimPower += 1.6 * chargeDir;
+      if (aimPower >= 100) { aimPower = 100; chargeDir = -1; }
+      if (aimPower <= 15) { aimPower = 15; chargeDir = 1; }
+      updateAimDisplay();
+    }
+
     if (wreckingBall) {
       if (!wreckingBall.cut) {
         const gravityAcc = -0.0012 * Math.sin(wreckingBall.angle);
@@ -957,12 +1142,11 @@
         }
       }
 
-      // Gülle bloklara ve hedeflere çarparsa yıkım yapar
       blocks.forEach(b => {
         if (b.hp > 0 && circleRectCollide(wreckingBall.x, wreckingBall.y, wreckingBall.r, b.x, b.y, b.w, b.h)) {
           const speed = Math.hypot(wreckingBall.vx, wreckingBall.vy) + Math.abs(wreckingBall.vAngle * 140);
           if (speed > 2.2 || wreckingBall.cut) {
-            damageBlock(b, 140);
+            damageBlock(b, 145);
             b.vx += (wreckingBall.vx || Math.cos(wreckingBall.angle) * 6) * 0.7;
           }
         }
@@ -975,21 +1159,18 @@
       });
     }
 
-    // Pudu Uçuşu
     if (pudu.flying) {
       pudu.vy += 0.34;
       pudu.x += pudu.vx;
       pudu.y += pudu.vy;
 
-      if (Math.random() < 0.65) {
-        pudu.trail.push({ x: pudu.x, y: pudu.y, r: 4, alpha: 0.85 });
+      if (Math.random() < 0.7) {
+        pudu.trail.push({ x: pudu.x, y: pudu.y, r: 4.5, alpha: 0.9 });
       }
 
-      // Kamera takibi (geniş bölümlerde)
       const targetCam = Math.max(0, Math.min(worldWidth - W, pudu.x - W * 0.34));
-      cameraX += (targetCam - cameraX) * 0.12;
+      cameraX += (targetCam - cameraX) * 0.14;
 
-      // Yer çarpışması
       if (pudu.y + pudu.r >= groundY) {
         pudu.y = groundY - pudu.r;
         pudu.vy *= -0.45;
@@ -999,14 +1180,14 @@
         }
       }
 
-      // Halatlı Gülle Etkileşimi
       if (wreckingBall) {
         if (!wreckingBall.cut && lineCircleCollide(wreckingBall.anchorX, wreckingBall.anchorY, wreckingBall.x, wreckingBall.y, pudu.x, pudu.y, pudu.r + 6)) {
           wreckingBall.cut = true;
           wreckingBall.vx = pudu.vx * 0.45 + Math.cos(wreckingBall.angle) * 4;
           wreckingBall.vy = 2.5;
-          addPoints(600, wreckingBall.x, wreckingBall.y - 30, '#fde047');
-          spawnBurst(wreckingBall.x, wreckingBall.y - 25, '#fde047', 16);
+          screenShake = 8;
+          addPoints(750, wreckingBall.x, wreckingBall.y - 30, '#fde047');
+          spawnBurst(wreckingBall.x, wreckingBall.y - 25, '#fde047', 18);
           playTone(760, 'sawtooth', 0.22);
         } else if (Math.hypot(pudu.x - wreckingBall.x, pudu.y - wreckingBall.y) <= pudu.r + wreckingBall.r) {
           if (!wreckingBall.cut) {
@@ -1021,7 +1202,6 @@
         }
       }
 
-      // Blok Çarpışmaları
       blocks.forEach(b => {
         if (b.hp <= 0) return;
         if (circleRectCollide(pudu.x, pudu.y, pudu.r, b.x, b.y, b.w, b.h)) {
@@ -1034,23 +1214,20 @@
         }
       });
 
-      // Hedef Çarpışmaları
       targets.forEach(t => {
         if (t.hp <= 0) return;
         if (Math.hypot(pudu.x - t.x, pudu.y - t.y) <= pudu.r + t.r) {
-          damageTarget(t, 120);
+          damageTarget(t, 125);
           pudu.vx *= 0.72;
         }
       });
 
-      // Ekran Dışı veya Durma Kontrolü
-      if (pudu.x > worldWidth + 80 || pudu.x < -80 || pudu.settledTimer > 42) {
+      if (pudu.x > worldWidth + 80 || pudu.x < -80 || pudu.settledTimer > 40) {
         pudu.flying = false;
         checkRoundEnd();
       }
     }
 
-    // Blok Yerçekimi ve Çökme Fiziği
     blocks.forEach(b => {
       if (b.hp <= 0) return;
       b.vy += 0.38;
@@ -1064,7 +1241,6 @@
         b.vy = 0;
       }
 
-      // Alttaki bloklara oturma
       blocks.forEach(other => {
         if (other === b || other.hp <= 0) return;
         const overlapX = b.x < other.x + other.w - 3 && b.x + b.w > other.x + 3;
@@ -1079,7 +1255,6 @@
       });
     });
 
-    // Hedef Yerçekimi & Düşen Blok Hasarı
     targets.forEach(t => {
       if (t.hp <= 0) return;
       t.vy += 0.38;
@@ -1104,15 +1279,13 @@
     blocks = blocks.filter(b => b.hp > 0);
     targets = targets.filter(t => t.hp > 0);
 
-    // Tüm hedefler bittiyse bölümü kazan
     if (!levelCleared && targets.length === 0) {
       levelCleared = true;
       const bonus = lives * 250;
       if (bonus > 0) addPoints(bonus, W / 2 + cameraX, groundY - 140, '#fde047');
-      setTimeout(openLevelComplete, 750);
+      setTimeout(openLevelComplete, 700);
     }
 
-    // Parçacıklar & Uçan Puanlar
     particles.forEach(p => {
       p.x += p.vx;
       p.y += p.vy;
@@ -1121,30 +1294,52 @@
     });
     particles = particles.filter(p => p.life > 0);
 
+    shockwaves.forEach(sw => {
+      sw.r += (sw.maxR - sw.r) * 0.22;
+      sw.alpha -= 0.04;
+    });
+    shockwaves = shockwaves.filter(sw => sw.alpha > 0);
+
     floatingTexts.forEach(ft => {
       ft.y += ft.vy;
       ft.alpha -= 0.018;
     });
     floatingTexts = floatingTexts.filter(ft => ft.alpha > 0);
 
-    pudu.trail.forEach(tr => tr.alpha -= 0.02);
+    pudu.trail.forEach(tr => tr.alpha -= 0.022);
     pudu.trail = pudu.trail.filter(tr => tr.alpha > 0);
   }
 
   function checkRoundEnd() {
-    if (levelCleared) return;
-    if (targets.length === 0) return;
+    if (levelCleared || targets.length === 0) return;
     if (lives > 0) {
       resetPudu();
     } else if (!levelFailed) {
       levelFailed = true;
+      // Can bitince hem Ödüllü Reklam (+5 Can) hem Tekrar Dene seçeneği sun
+      const adBtn = document.getElementById('res-ad-btn');
+      adBtn.classList.remove('hidden');
+      adBtn.textContent = lang === 'tr' ? '🎬 REKLAM İZLE (+5 CAN DOLDUR)' : '🎬 WATCH AD (+5 LIVES)';
+      adBtn.onclick = () => {
+        try {
+          if (window.AndroidScore && typeof window.AndroidScore.showRewardedAd === 'function') {
+            window.AndroidScore.showRewardedAd();
+          } else {
+            window.onAdRewardEarned();
+          }
+        } catch (e) {
+          window.onAdRewardEarned();
+        }
+      };
+
       document.getElementById('res-title').textContent = lang === 'tr' ? 'CANLAR TÜKENDİ!' : 'OUT OF LIVES!';
       document.getElementById('res-desc').textContent = lang === 'tr'
-        ? 'Kaleyi yıkmak için tekrar dene veya güçlendiricileri kullan!'
-        : 'Try again or use power-ups to crush the fortress!';
+        ? 'Reklam izleyerek 5 canını hemen doldurabilir veya bölümü baştan oynayabilirsin.'
+        : 'Watch an ad to refill 5 lives immediately or restart the level.';
       document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
       document.getElementById('res-btn').textContent = lang === 'tr' ? 'BÖLÜMÜ TEKRAR OYNA 🔄' : 'RETRY LEVEL 🔄';
       document.getElementById('res-btn').onclick = () => {
+        adBtn.classList.add('hidden');
         document.getElementById('result-modal').classList.add('hidden');
         buildLevel(level);
       };
@@ -1154,12 +1349,21 @@
 
   function openLevelComplete() {
     const completedLvl = level;
-    level++;
+    document.getElementById('res-ad-btn').classList.add('hidden');
+
+    // 1000. BÖLÜM TAMAMLANDIYSA BÜYÜK FİNAL SAHNESİNİ BAŞLAT!
+    if (completedLvl >= MAX_LEVEL) {
+      syncAndroidScore();
+      startFinale1000();
+      return;
+    }
+
+    level = Math.min(MAX_LEVEL, level + 1);
     syncAndroidScore();
 
-    // Her 3 bölümde bir AdMob geçiş reklamı tetikle (bağlıysa)
+    // Her 2 bölüm tamamlandığında AdMob Geçiş Reklamı göster
     try {
-      if (completedLvl % 3 === 0 && window.AndroidScore && typeof window.AndroidScore.showAd === 'function') {
+      if (completedLvl % 2 === 0 && window.AndroidScore && typeof window.AndroidScore.showAd === 'function') {
         window.AndroidScore.showAd();
       }
     } catch (e) {}
@@ -1168,8 +1372,8 @@
       ? `BÖLÜM ${completedLvl} TAMAMLANDI! 🎉`
       : `LEVEL ${completedLvl} CLEARED! 🎉`;
     document.getElementById('res-desc').textContent = lang === 'tr'
-      ? `Yavru Pudu patikada Bölüm ${level} taşına yükseliyor!`
-      : `Baby Pudu steps up the trail to Level ${level}!`;
+      ? `Yavru Pudu patikada Bölüm ${level} / ${MAX_LEVEL} taşına ilerliyor!`
+      : `Baby Pudu advances on the trail to Level ${level} / ${MAX_LEVEL}!`;
     document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
     document.getElementById('res-btn').textContent = lang === 'tr' ? 'PATİKA YOLUNDA İLERLE 🦌' : 'WALK THE TRAIL 🦌';
     document.getElementById('res-btn').onclick = () => {
@@ -1179,7 +1383,146 @@
     document.getElementById('result-modal').classList.remove('hidden');
   }
 
-  // Patika Yolu Haritası Açma ve Animasyon
+  // =========================================================
+  // DETAYLI YAVRU PUDU ÇİZİMİ (Gerçek Benekli Küçük Geyik)
+  // =========================================================
+  function drawPuduCharacter(c, x, y, r, options = {}) {
+    const { isParent = false, hasAntlers = false, isFlying = false, flipX = false, stepPhase = 0 } = options;
+    c.save();
+    c.translate(x, y);
+    if (flipX) c.scale(-1, 1);
+
+    // Gölge
+    if (!isFlying) {
+      c.fillStyle = 'rgba(0,0,0,0.28)';
+      c.beginPath();
+      c.ellipse(0, r + 4, r * 0.9, 5, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+
+    // Küçük Geyik Toynakları / Bacakları
+    const legSwing = Math.sin(stepPhase) * 4;
+    c.strokeStyle = '#3b1d04';
+    c.lineWidth = 3.5;
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(-6, r * 0.65);
+    c.lineTo(-7 - legSwing, r + 3);
+    c.moveTo(6, r * 0.65);
+    c.lineTo(7 + legSwing, r + 3);
+    c.stroke();
+
+    // Tombul Geyik Gövdesi + Beyaz Yavru Benekleri
+    const bodyGrad = c.createRadialGradient(-4, -2, 3, 0, 2, r * 1.15);
+    bodyGrad.addColorStop(0, '#d97706');
+    bodyGrad.addColorStop(0.65, '#b45309');
+    bodyGrad.addColorStop(1, '#7c2d12');
+    c.fillStyle = bodyGrad;
+    c.beginPath();
+    c.ellipse(-2, 4, r * 0.95, r * 0.82, 0, 0, Math.PI * 2);
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = '#451a03';
+    c.stroke();
+
+    // Yavru Pudu'nun Meşhur Beyaz Benekleri
+    if (!isParent) {
+      c.fillStyle = '#fef3c7';
+      [[-8, 0, 2.3], [-4, 5, 2.0], [-11, 5, 1.8], [-2, -1, 1.9]].forEach(([sx, sy, sr]) => {
+        c.beginPath();
+        c.arc(sx, sy, sr, 0, Math.PI * 2);
+        c.fill();
+      });
+    }
+
+    // Kırmızı Maceracı Fular (Sadece Yavru Pudu'da)
+    if (!isParent) {
+      c.fillStyle = '#dc2626';
+      c.beginPath();
+      c.roundRect(-r * 0.65, -2, r * 1.35, 6, 3);
+      c.fill();
+      // Uçuşan fular ucu
+      const scarfWave = Math.sin(stepPhase * 1.5) * 4;
+      c.beginPath();
+      c.moveTo(-r * 0.6, 0);
+      c.lineTo(-r * 1.35, -3 + scarfWave);
+      c.lineTo(-r * 1.25, 5 + scarfWave);
+      c.closePath();
+      c.fill();
+    }
+
+    // Boynuzlar (Baba Pudu'da veya küçük çıkıntılar)
+    if (hasAntlers) {
+      c.strokeStyle = '#fde68a';
+      c.lineWidth = 3;
+      c.beginPath();
+      c.moveTo(-4, -r * 0.8);
+      c.lineTo(-10, -r * 1.45);
+      c.moveTo(-7, -r * 1.15);
+      c.lineTo(-2, -r * 1.35);
+      c.moveTo(6, -r * 0.8);
+      c.lineTo(12, -r * 1.45);
+      c.moveTo(9, -r * 1.15);
+      c.lineTo(4, -r * 1.35);
+      c.stroke();
+    }
+
+    // Büyük Geyik Kulakları
+    c.fillStyle = '#9a3412';
+    c.beginPath();
+    c.ellipse(-r * 0.55, -r * 0.85, 5.5, 9.5, -0.45, 0, Math.PI * 2);
+    c.ellipse(r * 0.45, -r * 0.88, 5.5, 9.5, 0.35, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#fda4af';
+    c.beginPath();
+    c.ellipse(-r * 0.55, -r * 0.85, 2.8, 5.5, -0.45, 0, Math.PI * 2);
+    c.ellipse(r * 0.45, -r * 0.88, 2.8, 5.5, 0.35, 0, Math.PI * 2);
+    c.fill();
+
+    // Pudu Kafası
+    const headGrad = c.createRadialGradient(2, -r * 0.45, 2, 2, -r * 0.35, r * 0.78);
+    headGrad.addColorStop(0, '#ea580c');
+    headGrad.addColorStop(1, '#9a3412');
+    c.fillStyle = headGrad;
+    c.beginPath();
+    c.arc(2, -r * 0.38, r * 0.72, 0, Math.PI * 2);
+    c.fill();
+    c.lineWidth = 2;
+    c.strokeStyle = '#451a03';
+    c.stroke();
+
+    // Krem Rengi Geyik Burnu & Ağzı
+    c.fillStyle = '#fef3c7';
+    c.beginPath();
+    c.ellipse(6, -r * 0.22, r * 0.42, r * 0.32, 0, 0, Math.PI * 2);
+    c.fill();
+
+    // Parlak Büyük Geyik Gözleri
+    c.fillStyle = '#0f172a';
+    c.beginPath();
+    c.arc(-1, -r * 0.46, 3.2, 0, Math.PI * 2);
+    c.arc(8, -r * 0.46, 3.2, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.arc(-2, -r * 0.52, 1.3, 0, Math.PI * 2);
+    c.arc(7, -r * 0.52, 1.3, 0, Math.PI * 2);
+    c.fill();
+
+    // Minik Islak Burun
+    c.fillStyle = '#1e293b';
+    c.beginPath();
+    c.ellipse(9.5, -r * 0.25, 3.2, 2.3, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  // =========================================================
+  // ZENGİN ILLUSTRASYONLU PATİKA YOLU HARİTASI
+  // =========================================================
   function openPathMap(fromLvl, toLvl) {
     pathFromLevel = fromLvl;
     pathToLevel = toLvl;
@@ -1189,11 +1532,11 @@
       ? '🦌 YAVRU PUDU - PATİKA YOLCULUĞU'
       : '🦌 BABY PUDU - TRAIL JOURNEY';
     document.getElementById('path-header-sub').textContent = lang === 'tr'
-      ? `Bölüm ${toLvl}${toLvl % 5 === 0 ? ' (⛓️ Halatlı Gülle Özel!)' : ''} seni bekliyor`
-      : `Level ${toLvl}${toLvl % 5 === 0 ? ' (⛓️ Wrecking Ball Special!)' : ''} awaits`;
+      ? `Bölüm ${toLvl} / ${MAX_LEVEL}${toLvl % 5 === 0 ? ' (⛓️ Halatlı Gülle Özel!)' : ''} — Hedef: 1000. Bölümdeki Ailesi`
+      : `Level ${toLvl} / ${MAX_LEVEL}${toLvl % 5 === 0 ? ' (⛓️ Wrecking Ball!)' : ''} — Goal: Family at Level 1000`;
     document.getElementById('path-continue-btn').textContent = lang === 'tr'
-      ? `PATİKADA İLERLE (BÖLÜM ${toLvl}) ▶`
-      : `CONTINUE ON TRAIL (LEVEL ${toLvl}) ▶`;
+      ? `PATİKADA İLERLE (BÖLÜM ${toLvl} / ${MAX_LEVEL}) ▶`
+      : `CONTINUE ON TRAIL (LEVEL ${toLvl} / ${MAX_LEVEL}) ▶`;
 
     document.getElementById('path-modal').classList.remove('hidden');
     animatePathStep();
@@ -1201,7 +1544,7 @@
 
   function animatePathStep() {
     if (pathAnimProgress < 1) {
-      pathAnimProgress = Math.min(1, pathAnimProgress + 0.035);
+      pathAnimProgress = Math.min(1, pathAnimProgress + 0.032);
       drawPathMap();
       requestAnimationFrame(animatePathStep);
     } else {
@@ -1209,46 +1552,120 @@
     }
   }
 
+  function drawPineTree(c, x, y, scale) {
+    c.save();
+    c.translate(x, y);
+    c.scale(scale, scale);
+    c.fillStyle = '#451a03';
+    c.fillRect(-4, 0, 8, 14);
+    const layers = [
+      { y: -8, w: 24, h: 22, col: '#14532d' },
+      { y: -22, w: 19, h: 20, col: '#15803d' },
+      { y: -35, w: 14, h: 18, col: '#16a34a' }
+    ];
+    layers.forEach(l => {
+      c.fillStyle = l.col;
+      c.beginPath();
+      c.moveTo(0, l.y - l.h);
+      c.lineTo(-l.w, l.y);
+      c.lineTo(l.w, l.y);
+      c.closePath();
+      c.fill();
+    });
+    c.restore();
+  }
+
   function drawPathMap() {
     const rect = pathCanvas.getBoundingClientRect();
-    const pw = pathCanvas.width = Math.max(300, rect.width);
-    const ph = pathCanvas.height = Math.max(320, rect.height);
+    const pw = Math.max(300, rect.width);
+    const ph = Math.max(320, rect.height);
+    pathCanvas.width = Math.round(pw * dpr);
+    pathCanvas.height = Math.round(ph * dpr);
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Arka plan orman & dağ tepeleri
+    // Gökyüzü ve Zirve Işığı
     const skyGrad = pctx.createLinearGradient(0, 0, 0, ph);
-    skyGrad.addColorStop(0, '#bae6fd');
-    skyGrad.addColorStop(0.35, '#86efac');
-    skyGrad.addColorStop(1, '#15803d');
+    skyGrad.addColorStop(0, '#0284c7');
+    skyGrad.addColorStop(0.28, '#7dd3fc');
+    skyGrad.addColorStop(0.55, '#4ade80');
+    skyGrad.addColorStop(1, '#14532d');
     pctx.fillStyle = skyGrad;
     pctx.fillRect(0, 0, pw, ph);
 
-    // Uzak dağ silüeti
-    pctx.fillStyle = '#4ade80';
+    // Parlak Güneş
+    const sunGrad = pctx.createRadialGradient(pw * 0.82, ph * 0.13, 6, pw * 0.82, ph * 0.13, 65);
+    sunGrad.addColorStop(0, '#fef08a');
+    sunGrad.addColorStop(0.4, 'rgba(253,224,71,0.55)');
+    sunGrad.addColorStop(1, 'rgba(253,224,71,0)');
+    pctx.fillStyle = sunGrad;
     pctx.beginPath();
-    pctx.moveTo(0, ph * 0.35);
-    pctx.lineTo(pw * 0.28, ph * 0.14);
-    pctx.lineTo(pw * 0.58, ph * 0.32);
-    pctx.lineTo(pw * 0.85, ph * 0.12);
-    pctx.lineTo(pw, ph * 0.3);
+    pctx.arc(pw * 0.82, ph * 0.13, 65, 0, Math.PI * 2);
+    pctx.fill();
+
+    // Karlı Zirveler
+    pctx.fillStyle = '#475569';
+    pctx.beginPath();
+    pctx.moveTo(0, ph * 0.36);
+    pctx.lineTo(pw * 0.28, ph * 0.12);
+    pctx.lineTo(pw * 0.55, ph * 0.32);
+    pctx.lineTo(pw * 0.82, ph * 0.10);
+    pctx.lineTo(pw, ph * 0.28);
     pctx.lineTo(pw, ph);
     pctx.lineTo(0, ph);
     pctx.closePath();
     pctx.fill();
 
-    // Gösterilecek 6 patika durağı (mevcut seviyenin etrafında)
-    const startNode = Math.max(1, level - 2);
+    // Kar Şapkaları
+    pctx.fillStyle = '#f8fafc';
+    pctx.beginPath();
+    pctx.moveTo(pw * 0.28, ph * 0.12);
+    pctx.lineTo(pw * 0.21, ph * 0.19);
+    pctx.lineTo(pw * 0.28, ph * 0.17);
+    pctx.lineTo(pw * 0.35, ph * 0.19);
+    pctx.closePath();
+    pctx.fill();
+
+    pctx.beginPath();
+    pctx.moveTo(pw * 0.82, ph * 0.10);
+    pctx.lineTo(pw * 0.74, ph * 0.18);
+    pctx.lineTo(pw * 0.82, ph * 0.16);
+    pctx.lineTo(pw * 0.89, ph * 0.18);
+    pctx.closePath();
+    pctx.fill();
+
+    // Orman Tepeleri
+    pctx.fillStyle = '#16a34a';
+    pctx.beginPath();
+    pctx.moveTo(0, ph * 0.34);
+    pctx.quadraticCurveTo(pw * 0.5, ph * 0.24, pw, ph * 0.36);
+    pctx.lineTo(pw, ph);
+    pctx.lineTo(0, ph);
+    pctx.closePath();
+    pctx.fill();
+
+    // Dekoratif Çam Ağaçları
+    [
+      [pw * 0.12, ph * 0.42, 0.9],
+      [pw * 0.88, ph * 0.46, 1.05],
+      [pw * 0.14, ph * 0.68, 1.1],
+      [pw * 0.86, ph * 0.74, 0.95],
+      [pw * 0.18, ph * 0.88, 1.0]
+    ].forEach(([tx, ty, sc]) => drawPineTree(pctx, tx, ty, sc));
+
+    // 6 Patika Durağı
+    const startNode = Math.max(1, Math.min(MAX_LEVEL - 5, level - 2));
     const nodes = [];
     for (let i = 0; i < 6; i++) {
       const nLvl = startNode + i;
       const ratio = i / 5;
-      const ny = ph * 0.84 - ratio * (ph * 0.66);
-      const nx = pw * 0.5 + Math.sin(nLvl * 1.15) * (pw * 0.26);
+      const ny = ph * 0.86 - ratio * (ph * 0.66);
+      const nx = pw * 0.5 + Math.sin(nLvl * 1.15) * (pw * 0.25);
       nodes.push({ lvl: nLvl, x: nx, y: ny });
     }
 
-    // Kıvrımlı toprak patika yolu çizgisi
-    pctx.strokeStyle = '#92400e';
-    pctx.lineWidth = 22;
+    // Kıvrımlı Taşlı Patika Yolu
+    pctx.strokeStyle = '#78350f';
+    pctx.lineWidth = 28;
     pctx.lineCap = 'round';
     pctx.lineJoin = 'round';
     pctx.beginPath();
@@ -1259,12 +1676,11 @@
     pctx.stroke();
 
     pctx.strokeStyle = '#fde68a';
-    pctx.lineWidth = 14;
-    pctx.setLineDash([12, 10]);
+    pctx.lineWidth = 18;
+    pctx.setLineDash([14, 10]);
     pctx.stroke();
     pctx.setLineDash([]);
 
-    // Patika taşları / duraklar
     let fromPos = nodes[0];
     let toPos = nodes[0];
 
@@ -1275,228 +1691,508 @@
       const isDone = n.lvl < level;
       const isCurrent = n.lvl === level;
       const isBoss = (n.lvl % 5 === 0);
+      const isFinale = (n.lvl === MAX_LEVEL);
 
-      pctx.fillStyle = isDone ? '#22c55e' : (isCurrent ? '#f59e0b' : '#475569');
+      const grad = pctx.createRadialGradient(n.x - 5, n.y - 5, 3, n.x, n.y, 24);
+      if (isFinale) {
+        grad.addColorStop(0, '#f43f5e');
+        grad.addColorStop(1, '#9f1239');
+      } else if (isDone) {
+        grad.addColorStop(0, '#4ade80');
+        grad.addColorStop(1, '#15803d');
+      } else if (isCurrent) {
+        grad.addColorStop(0, '#fde047');
+        grad.addColorStop(1, '#d97706');
+      } else {
+        grad.addColorStop(0, '#64748b');
+        grad.addColorStop(1, '#1e293b');
+      }
+
+      pctx.fillStyle = grad;
       pctx.beginPath();
-      pctx.arc(n.x, n.y, isBoss ? 22 : 18, 0, Math.PI * 2);
+      pctx.arc(n.x, n.y, isBoss || isFinale ? 23 : 19, 0, Math.PI * 2);
       pctx.fill();
 
       pctx.lineWidth = 3;
-      pctx.strokeStyle = '#ffffff';
+      pctx.strokeStyle = isCurrent ? '#fef08a' : '#ffffff';
       pctx.stroke();
 
       pctx.fillStyle = '#ffffff';
-      pctx.font = 'bold 13px sans-serif';
+      pctx.font = '900 12.5px sans-serif';
       pctx.textAlign = 'center';
       pctx.textBaseline = 'middle';
-      pctx.fillText(isBoss ? `⛓️${n.lvl}` : `${n.lvl}`, n.x, n.y);
+      const label = isFinale ? '👨‍👩‍👧1000' : (isBoss ? `⛓️${n.lvl}` : `${n.lvl}`);
+      pctx.fillText(label, n.x, n.y);
     });
 
-    // Adım atan Yavru Pudu karakteri (fromPos -> toPos arası zıplayarak ilerler)
+    // Patikada Adım Atan Yavru Pudu
     const curX = fromPos.x + (toPos.x - fromPos.x) * pathAnimProgress;
-    const hop = Math.sin(pathAnimProgress * Math.PI) * 26;
-    const curY = fromPos.y + (toPos.y - fromPos.y) * pathAnimProgress - 28 - hop;
+    const hop = Math.sin(pathAnimProgress * Math.PI) * 28;
+    const curY = fromPos.y + (toPos.y - fromPos.y) * pathAnimProgress - 32 - hop;
 
-    drawPuduCharacter(pctx, curX, curY, 20);
+    drawPuduCharacter(pctx, curX, curY, 21, { stepPhase: pathAnimProgress * Math.PI * 4 });
   }
 
-  function drawPuduCharacter(c, x, y, r) {
-    // Gölge
-    c.fillStyle = 'rgba(0,0,0,0.22)';
-    c.beginPath();
-    c.ellipse(x, y + r + 3, r * 0.85, 5, 0, 0, Math.PI * 2);
-    c.fill();
+  // =========================================================
+  // 1000. BÖLÜM FİNALİ: AİLE KAVUŞMASI & KIRMIZI TİYATRO PERDESİ
+  // =========================================================
+  function startFinale1000() {
+    const modal = document.getElementById('finale-modal');
+    const replayBtn = document.getElementById('finale-replay-btn');
+    modal.classList.remove('hidden');
+    replayBtn.classList.remove('visible');
 
-    // Kulaklar
-    c.fillStyle = '#78350f';
-    c.beginPath();
-    c.ellipse(x - r * 0.65, y - r * 0.75, 6, 9, -0.4, 0, Math.PI * 2);
-    c.ellipse(x + r * 0.65, y - r * 0.75, 6, 9, 0.4, 0, Math.PI * 2);
-    c.fill();
+    let startTime = performance.now();
+    const hearts = [];
+    for (let i = 0; i < 24; i++) {
+      hearts.push({
+        x: Math.random() * W,
+        y: H * (0.4 + Math.random() * 0.4),
+        vy: -0.6 - Math.random() * 1.1,
+        size: 12 + Math.random() * 12,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
 
-    // Kafa
-    c.fillStyle = '#92400e';
-    c.beginPath();
-    c.arc(x, y, r, 0, Math.PI * 2);
-    c.fill();
-    c.lineWidth = 2;
-    c.strokeStyle = '#451a03';
-    c.stroke();
+    function renderFinale(now) {
+      const elapsed = (now - startTime) / 1000; // Saniye
+      const fw = Math.max(300, window.innerWidth);
+      const fh = Math.max(400, window.innerHeight);
+      finaleCanvas.width = Math.round(fw * dpr);
+      finaleCanvas.height = Math.round(fh * dpr);
+      fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Yüz maskesi
-    c.fillStyle = '#d97706';
-    c.beginPath();
-    c.arc(x, y + 3, r * 0.65, 0, Math.PI * 2);
-    c.fill();
+      // Altın Gün Batımı Gökyüzü
+      const g = fctx.createLinearGradient(0, 0, 0, fh);
+      g.addColorStop(0, '#311042');
+      g.addColorStop(0.35, '#be185d');
+      g.addColorStop(0.68, '#f59e0b');
+      g.addColorStop(1, '#fef08a');
+      fctx.fillStyle = g;
+      fctx.fillRect(0, 0, fw, fh);
 
-    // Gözler
-    c.fillStyle = '#111827';
-    c.beginPath();
-    c.arc(x - 6, y - 2, 2.8, 0, Math.PI * 2);
-    c.arc(x + 6, y - 2, 2.8, 0, Math.PI * 2);
-    c.fill();
+      // Büyük Gün Batımı Güneşi
+      fctx.fillStyle = 'rgba(254, 240, 138, 0.9)';
+      fctx.beginPath();
+      fctx.arc(fw * 0.5, fh * 0.56, 78, 0, Math.PI * 2);
+      fctx.fill();
 
-    // Burun
-    c.fillStyle = '#1f2937';
-    c.beginPath();
-    c.arc(x, y + 4, 3.5, 0, Math.PI * 2);
-    c.fill();
+      // Orman Tepeleri ve Altın Patika
+      const fGround = fh * 0.74;
+      fctx.fillStyle = '#064e3b';
+      fctx.beginPath();
+      fctx.moveTo(0, fGround);
+      fctx.quadraticCurveTo(fw * 0.5, fGround - 95, fw, fGround);
+      fctx.lineTo(fw, fh);
+      fctx.lineTo(0, fh);
+      fctx.closePath();
+      fctx.fill();
+
+      fctx.fillStyle = '#15803d';
+      fctx.fillRect(0, fGround, fw, fh - fGround);
+
+      drawPineTree(fctx, fw * 0.14, fGround, 1.4);
+      drawPineTree(fctx, fw * 0.86, fGround, 1.45);
+
+      // Hareket Zamanlaması:
+      // 0 - 2.4 sn: Yavru Pudu soldan koşarak ortadaki Anne & Baba Pudu'ya ulaşır
+      // 2.4 - 5.2 sn: Üçü birlikte sağdaki gün batımı patikasına yürürler
+      // 5.0 - 7.2 sn: Kırmızı tiyatro perdesi kapanır ve sahne kararır
+      let babyX, parentX;
+      if (elapsed < 2.4) {
+        const t = elapsed / 2.4;
+        babyX = fw * 0.15 + t * (fw * 0.34);
+        parentX = fw * 0.58;
+      } else {
+        const walkT = elapsed - 2.4;
+        babyX = fw * 0.49 + walkT * 52;
+        parentX = fw * 0.58 + walkT * 52;
+      }
+
+      // Baba Pudu (Boynuzlu) & Anne Pudu & Yavru Pudu
+      drawPuduCharacter(fctx, parentX + 34, fGround - 26, 26, { isParent: true, hasAntlers: true, stepPhase: elapsed * 7 });
+      drawPuduCharacter(fctx, parentX, fGround - 24, 24, { isParent: true, hasAntlers: false, stepPhase: elapsed * 7 + 1 });
+      drawPuduCharacter(fctx, babyX, fGround - 19, 19, { isParent: false, stepPhase: elapsed * 10 });
+
+      // Kalpler
+      if (elapsed >= 2.0) {
+        hearts.forEach(h => {
+          h.y += h.vy;
+          if (h.y < fh * 0.15) h.y = fGround - 30;
+          fctx.font = `${h.size}px sans-serif`;
+          fctx.fillText('❤️', h.x + Math.sin(elapsed * 2 + h.phase) * 12, h.y);
+        });
+      }
+
+      // Üst Hikaye Yazısı
+      fctx.fillStyle = '#ffffff';
+      fctx.font = '900 20px sans-serif';
+      fctx.textAlign = 'center';
+      fctx.shadowColor = 'rgba(0,0,0,0.7)';
+      fctx.shadowBlur = 8;
+      fctx.fillText('1000. BÖLÜM — BÜYÜK KAVUŞMA!', fw * 0.5, 58);
+      fctx.font = '700 14px sans-serif';
+      fctx.fillText('Yavru Pudu ailesini buldu ve birlikte yola koyuldular...', fw * 0.5, 86);
+      fctx.shadowBlur = 0;
+
+      // KIRMIZI TİYATRO PERDESİ KAPANMASI (5.0 sn'den itibaren)
+      if (elapsed > 4.8) {
+        const curtainT = Math.min(1, (elapsed - 4.8) / 1.8);
+        const halfW = (fw * 0.5) * curtainT;
+
+        // Sol Kırmızı Perde
+        const cGradL = fctx.createLinearGradient(0, 0, halfW, 0);
+        cGradL.addColorStop(0, '#7f1d1d');
+        cGradL.addColorStop(0.5, '#dc2626');
+        cGradL.addColorStop(1, '#991b1b');
+        fctx.fillStyle = cGradL;
+        fctx.fillRect(0, 0, halfW, fh);
+
+        // Sağ Kırmızı Perde
+        const cGradR = fctx.createLinearGradient(fw - halfW, 0, fw, 0);
+        cGradR.addColorStop(0, '#991b1b');
+        cGradR.addColorStop(0.5, '#dc2626');
+        cGradR.addColorStop(1, '#7f1d1d');
+        fctx.fillStyle = cGradR;
+        fctx.fillRect(fw - halfW, 0, halfW, fh);
+
+        // Perde Kıvrımları
+        fctx.strokeStyle = 'rgba(0,0,0,0.28)';
+        fctx.lineWidth = 3;
+        for (let px = 22; px < halfW; px += 28) {
+          fctx.beginPath();
+          fctx.moveTo(px, 0);
+          fctx.lineTo(px, fh);
+          fctx.stroke();
+
+          fctx.beginPath();
+          fctx.moveTo(fw - px, 0);
+          fctx.lineTo(fw - px, fh);
+          fctx.stroke();
+        }
+
+        // Altın Perde Kenar Şeridi
+        fctx.fillStyle = '#fbbf24';
+        fctx.fillRect(halfW - 4, 0, 4, fh);
+        fctx.fillRect(fw - halfW, 0, 4, fh);
+      }
+
+      // Sahne Sonu Kararması ve "SON" Yazısı (6.7 sn'den itibaren)
+      if (elapsed > 6.7) {
+        const darkAlpha = Math.min(0.88, (elapsed - 6.7) / 1.4);
+        fctx.fillStyle = `rgba(0, 0, 0, ${darkAlpha})`;
+        fctx.fillRect(0, 0, fw, fh);
+
+        if (darkAlpha > 0.45) {
+          fctx.fillStyle = '#fde047';
+          fctx.font = '900 34px sans-serif';
+          fctx.textAlign = 'center';
+          fctx.fillText('— SON —', fw * 0.5, fh * 0.42);
+
+          fctx.fillStyle = '#ffffff';
+          fctx.font = '700 16px sans-serif';
+          fctx.fillText('1000 Bölüm Tamamlandı! Yavru Pudu Ailesine Kavuştu ❤️', fw * 0.5, fh * 0.49);
+
+          fctx.fillStyle = '#38bdf8';
+          fctx.font = '900 18px sans-serif';
+          fctx.fillText(`FİNAL PUANI: ${score}`, fw * 0.5, fh * 0.56);
+
+          replayBtn.classList.add('visible');
+        }
+      }
+
+      if (!modal.classList.contains('hidden')) {
+        requestAnimationFrame(renderFinale);
+      }
+    }
+
+    replayBtn.onclick = () => {
+      level = 1;
+      syncAndroidScore();
+      modal.classList.add('hidden');
+      openPathMap(1, 1);
+    };
+
+    requestAnimationFrame(renderFinale);
   }
 
-  // Ana Oyun Çizimi
+  // =========================================================
+  // ANA OYUN ARENASI ÇİZİMİ (2.5D PARALLAX & DETAYLI DOKULAR)
+  // =========================================================
   function draw() {
-    // Gökyüzü
+    ctx.save();
+    if (screenShake > 0.4) {
+      ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
+    }
+
+    // Zengin Gökyüzü Gradyanı
     const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-    sky.addColorStop(0, '#5ec8f8');
-    sky.addColorStop(1, '#bae6fd');
+    sky.addColorStop(0, '#0284c7');
+    sky.addColorStop(0.55, '#38bdf8');
+    sky.addColorStop(1, '#e0f2fe');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
+    // Güneş & Işık Huzmesi
+    const sunX = W * 0.82;
+    const sunY = 128;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 95);
+    sunGlow.addColorStop(0, '#fef08a');
+    sunGlow.addColorStop(0.35, 'rgba(253, 224, 71, 0.45)');
+    sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Uzak Karlı Dağlar (Parallax 0.2)
+    ctx.fillStyle = '#64748b';
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    for (let mx = -100; mx <= W + 300; mx += 260) {
+      const shiftX = mx - (cameraX * 0.18) % 260;
+      ctx.lineTo(shiftX + 130, groundY - 190);
+      ctx.lineTo(shiftX + 260, groundY);
+    }
+    ctx.fill();
+
     // Bulutlar
-    ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    [140, 420, 740, 1050].forEach((bx, idx) => {
-      const cx = ((bx - cameraX * 0.3) % (W + 200));
-      const cy = 135 + (idx % 2) * 55;
+    ctx.fillStyle = 'rgba(255,255,255,0.88)';
+    [120, 390, 680, 980].forEach((bx, idx) => {
+      const cx = ((bx - cameraX * 0.25 + W + 200) % (W + 200)) - 60;
+      const cy = 135 + (idx % 2) * 52;
       ctx.beginPath();
       ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-      ctx.arc(cx + 20, cy - 6, 26, 0, Math.PI * 2);
-      ctx.arc(cx + 42, cy, 20, 0, Math.PI * 2);
+      ctx.arc(cx + 22, cy - 8, 27, 0, Math.PI * 2);
+      ctx.arc(cx + 46, cy, 21, 0, Math.PI * 2);
       ctx.fill();
     });
 
     ctx.save();
     ctx.translate(-cameraX, 0);
 
-    // Arka plan tepeler
-    ctx.fillStyle = '#4ade80';
+    // Orta Plan Orman Tepeleri & Çam Ağaçları
+    ctx.fillStyle = '#15803d';
     ctx.beginPath();
     ctx.moveTo(0, groundY);
-    for (let x = 0; x <= worldWidth + 200; x += 180) {
-      ctx.quadraticCurveTo(x + 90, groundY - 55, x + 180, groundY);
+    for (let x = 0; x <= worldWidth + 240; x += 220) {
+      ctx.quadraticCurveTo(x + 110, groundY - 78, x + 220, groundY);
     }
     ctx.fill();
 
-    // Çimen ve Toprak Zemin
-    ctx.fillStyle = '#16a34a';
-    ctx.fillRect(0, groundY - 8, worldWidth + 300, 14);
-    ctx.fillStyle = '#78350f';
-    ctx.fillRect(0, groundY + 6, worldWidth + 300, H - groundY);
+    for (let tx = 60; tx <= worldWidth; tx += 190) {
+      drawPineTree(ctx, tx, groundY - 6, 0.95);
+    }
 
-    // Sapan Direği
-    ctx.fillStyle = '#5c2d0c';
-    ctx.fillRect(sling.x - 5, sling.y, 10, groundY - sling.y);
+    // Zemin Çimen & Katmanlı Toprak
+    const grassGrad = ctx.createLinearGradient(0, groundY - 10, 0, groundY + 12);
+    grassGrad.addColorStop(0, '#4ade80');
+    grassGrad.addColorStop(1, '#15803d');
+    ctx.fillStyle = grassGrad;
+    ctx.fillRect(0, groundY - 10, worldWidth + 300, 20);
 
-    // Nişan Noktaları (Fırlatma Öncesi)
+    const dirtGrad = ctx.createLinearGradient(0, groundY + 10, 0, H);
+    dirtGrad.addColorStop(0, '#78350f');
+    dirtGrad.addColorStop(1, '#3b1d04');
+    ctx.fillStyle = dirtGrad;
+    ctx.fillRect(0, groundY + 10, worldWidth + 300, H - groundY);
+
+    // Ahşap Çatal Sapan Direği
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath();
+    ctx.roundRect(sling.x - 6, sling.y + 8, 12, groundY - sling.y - 6, 4);
+    ctx.fill();
+    ctx.strokeStyle = '#78350f';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(sling.x, sling.y + 16);
+    ctx.lineTo(sling.x - 10, sling.y - 8);
+    ctx.moveTo(sling.x, sling.y + 16);
+    ctx.lineTo(sling.x + 10, sling.y - 8);
+    ctx.stroke();
+
+    // DOĞRUDAN YÖNLÜ PARLAK NİŞAN OKU & YÖRÜNGE KAVİSİ
     if (!pudu.flying && lives > 0) {
-      const previewPower = charging ? aimPower : 58;
-      const speed = 9 + (previewPower / 100) * 18.5;
+      const speed = 10 + (aimPower / 100) * 18.5;
       const rad = aimAngle * (Math.PI / 180);
       const vx0 = Math.cos(rad) * speed;
       const vy0 = -Math.sin(rad) * speed;
 
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      // Noktalı Yörünge
       for (let step = 2; step <= 18; step += 2) {
         const px = sling.x + vx0 * step * 1.4;
         const py = sling.y + vy0 * step * 1.4 + 0.5 * 0.34 * Math.pow(step * 1.4, 2);
         if (py < groundY) {
+          ctx.fillStyle = `rgba(254, 240, 138, ${1 - step / 22})`;
           ctx.beginPath();
-          ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+          ctx.arc(px, py, 4, 0, Math.PI * 2);
           ctx.fill();
         }
       }
+
+      // Parlak Nişan Oku (Yukarı çekince yukarı, aşağı çekince aşağı döner)
+      const arrowLen = 42 + (aimPower / 100) * 44;
+      const tipX = sling.x + Math.cos(rad) * arrowLen;
+      const tipY = sling.y - Math.sin(rad) * arrowLen;
+
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(sling.x, sling.y);
+      ctx.lineTo(tipX, tipY);
+      ctx.stroke();
+
+      // Ok Ucu Üçgeni
+      const headSize = 12;
+      ctx.fillStyle = '#ef4444';
+      ctx.beginPath();
+      ctx.moveTo(tipX, tipY);
+      ctx.lineTo(tipX - Math.cos(rad - 0.45) * headSize, tipY + Math.sin(rad - 0.45) * headSize);
+      ctx.lineTo(tipX - Math.cos(rad + 0.45) * headSize, tipY + Math.sin(rad + 0.45) * headSize);
+      ctx.closePath();
+      ctx.fill();
     }
 
-    // Halatlı Gülle Çizimi
+    // Halatlı Dev Demir Gülle
     if (wreckingBall) {
-      // Üst kiriş / askı noktası
-      ctx.fillStyle = '#334155';
-      ctx.fillRect(wreckingBall.anchorX - 28, wreckingBall.anchorY - 12, 56, 14);
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(wreckingBall.anchorX - 30, wreckingBall.anchorY - 12, 60, 14);
 
       if (!wreckingBall.cut) {
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 4.5;
         ctx.beginPath();
         ctx.moveTo(wreckingBall.anchorX, wreckingBall.anchorY);
         ctx.lineTo(wreckingBall.x, wreckingBall.y);
         ctx.stroke();
       }
 
-      // Demir Gülle
       const gGrad = ctx.createRadialGradient(
-        wreckingBall.x - 7, wreckingBall.y - 7, 4,
+        wreckingBall.x - 8, wreckingBall.y - 8, 4,
         wreckingBall.x, wreckingBall.y, wreckingBall.r
       );
-      gGrad.addColorStop(0, '#94a3b8');
-      gGrad.addColorStop(1, '#0f172a');
+      gGrad.addColorStop(0, '#cbd5e1');
+      gGrad.addColorStop(0.5, '#475569');
+      gGrad.addColorStop(1, '#090d16');
       ctx.fillStyle = gGrad;
       ctx.beginPath();
       ctx.arc(wreckingBall.x, wreckingBall.y, wreckingBall.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = '#f59e0b';
+      ctx.strokeStyle = '#fbbf24';
       ctx.stroke();
     }
 
-    // Bloklar (Ahşap, Cam, Taş, TNT)
+    // Dokulu Bloklar
     blocks.forEach(b => {
       if (b.type === 'wood') {
-        ctx.fillStyle = '#d97706';
-        ctx.strokeStyle = '#78350f';
+        const wg = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+        wg.addColorStop(0, '#f59e0b');
+        wg.addColorStop(1, '#92400e');
+        ctx.fillStyle = wg;
+        ctx.strokeStyle = '#451a03';
       } else if (b.type === 'glass') {
-        ctx.fillStyle = 'rgba(125, 211, 252, 0.78)';
-        ctx.strokeStyle = '#0284c7';
+        const gg = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+        gg.addColorStop(0, 'rgba(224, 242, 254, 0.88)');
+        gg.addColorStop(1, 'rgba(56, 189, 248, 0.65)');
+        ctx.fillStyle = gg;
+        ctx.strokeStyle = '#0369a1';
       } else if (b.type === 'stone') {
-        ctx.fillStyle = '#64748b';
-        ctx.strokeStyle = '#1e293b';
+        const sg = ctx.createLinearGradient(b.x, b.y, b.x + b.w, b.y + b.h);
+        sg.addColorStop(0, '#94a3b8');
+        sg.addColorStop(1, '#334155');
+        ctx.fillStyle = sg;
+        ctx.strokeStyle = '#0f172a';
       } else if (b.type === 'tnt') {
-        ctx.fillStyle = '#dc2626';
-        ctx.strokeStyle = '#7f1d1d';
+        const tg = ctx.createLinearGradient(b.x, b.y, b.x, b.y + b.h);
+        tg.addColorStop(0, '#ef4444');
+        tg.addColorStop(1, '#991b1b');
+        ctx.fillStyle = tg;
+        ctx.strokeStyle = '#450a0a';
       }
       ctx.lineWidth = 2;
-      ctx.fillRect(b.x, b.y, b.w, b.h);
-      ctx.strokeRect(b.x, b.y, b.w, b.h);
+      ctx.beginPath();
+      ctx.roundRect(b.x, b.y, b.w, b.h, 4);
+      ctx.fill();
+      ctx.stroke();
+
+      // Cam Parlaması
+      if (b.type === 'glass') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(b.x + 4, b.y + 5);
+        ctx.lineTo(b.x + Math.min(b.w - 4, 14), b.y + Math.min(b.h - 4, 18));
+        ctx.stroke();
+      }
 
       if (b.type === 'tnt') {
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 11px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('TNT', b.x + b.w / 2, b.y + b.h / 2);
       }
     });
 
-    // Hedefler (Yeşil Yaratıklar)
+    // Hedefler (Zırhlı & Normal Orman Yaratıkları)
     targets.forEach(t => {
-      ctx.fillStyle = t.armored ? '#15803d' : '#22c55e';
+      const tGrad = ctx.createRadialGradient(t.x - 5, t.y - 5, 3, t.x, t.y, t.r);
+      tGrad.addColorStop(0, t.armored ? '#4ade80' : '#86efac');
+      tGrad.addColorStop(1, t.armored ? '#14532d' : '#16a34a');
+      ctx.fillStyle = tGrad;
       ctx.beginPath();
       ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = t.armored ? '#fde047' : '#14532d';
+      ctx.strokeStyle = t.armored ? '#fbbf24' : '#052e16';
       ctx.stroke();
+
+      // Zırh Kaskı
+      if (t.armored) {
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath();
+        ctx.arc(t.x, t.y - 4, t.r * 0.95, Math.PI, 0);
+        ctx.fill();
+      }
 
       // Gözler
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(t.x - 5, t.y - 3, 4.2, 0, Math.PI * 2);
-      ctx.arc(t.x + 5, t.y - 3, 4.2, 0, Math.PI * 2);
+      ctx.arc(t.x - 5, t.y - 2, 4.4, 0, Math.PI * 2);
+      ctx.arc(t.x + 5, t.y - 2, 4.4, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(t.x - 5, t.y - 3, 1.8, 0, Math.PI * 2);
-      ctx.arc(t.x + 5, t.y - 3, 1.8, 0, Math.PI * 2);
+      ctx.arc(t.x - 5, t.y - 2, 2, 0, Math.PI * 2);
+      ctx.arc(t.x + 5, t.y - 2, 2, 0, Math.PI * 2);
       ctx.fill();
+    });
+
+    // Şok Dalgaları
+    shockwaves.forEach(sw => {
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
     });
 
     // Uçuş İzi & Yavru Pudu
     pudu.trail.forEach(tr => {
-      ctx.fillStyle = `rgba(255,255,255,${tr.alpha})`;
+      ctx.fillStyle = `rgba(254, 240, 138, ${tr.alpha})`;
       ctx.beginPath();
       ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
       ctx.fill();
     });
-    drawPuduCharacter(ctx, pudu.x, pudu.y, pudu.r);
+    drawPuduCharacter(ctx, pudu.x, pudu.y, pudu.r, {
+      isFlying: pudu.flying,
+      stepPhase: pudu.animTime
+    });
 
     // Parçacıklar
     particles.forEach(p => {
@@ -1506,13 +2202,13 @@
       ctx.fill();
     });
 
-    // Havada Uçan Puan Yazıları (+150, +500 vb.)
+    // Havada Uçan Puanlar
     floatingTexts.forEach(ft => {
       ctx.save();
       ctx.globalAlpha = Math.max(0, ft.alpha);
-      ctx.font = '900 18px sans-serif';
+      ctx.font = '900 19px sans-serif';
       ctx.textAlign = 'center';
-      ctx.strokeStyle = '#0f172a';
+      ctx.strokeStyle = '#090d16';
       ctx.lineWidth = 4;
       ctx.strokeText(ft.text, ft.x, ft.y);
       ctx.fillStyle = ft.color;
@@ -1520,6 +2216,7 @@
       ctx.restore();
     });
 
+    ctx.restore();
     ctx.restore();
   }
 
@@ -1529,16 +2226,13 @@
     requestAnimationFrame(loop);
   }
 
-  // Buton Olayları
-  document.getElementById('btn-map').addEventListener('click', () => {
-    openPathMap(level, level);
-  });
-  document.getElementById('btn-restart').addEventListener('click', () => {
-    buildLevel(level);
-  });
+  // Butonlar
+  document.getElementById('btn-map').addEventListener('click', () => openPathMap(level, level));
+  document.getElementById('btn-restart').addEventListener('click', () => buildLevel(level));
   document.getElementById('btn-sound').addEventListener('click', (e) => {
     soundOn = !soundOn;
     e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+    if (soundOn) playMeeSound();
   });
   document.getElementById('btn-lang').addEventListener('click', (e) => {
     lang = (lang === 'tr') ? 'en' : 'tr';
@@ -1546,11 +2240,11 @@
     updateHUD();
   });
   document.getElementById('path-continue-btn').addEventListener('click', () => {
+    unlockAudio();
     document.getElementById('path-modal').classList.add('hidden');
     buildLevel(level);
   });
 
-  // Başlat
   resize();
   syncAndroidScore();
   openPathMap(level, level);
