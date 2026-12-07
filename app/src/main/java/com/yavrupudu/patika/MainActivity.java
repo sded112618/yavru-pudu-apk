@@ -25,9 +25,9 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 public class MainActivity extends Activity {
 
-    // Google resmi test reklam birimleri (yayına alırken kendi AdMob kimliklerinle değiştir)
-    private static final String INTERSTITIAL_AD_ID = "ca-app-pub-3940256099942544/1033173712";
-    private static final String REWARDED_AD_ID = "ca-app-pub-3940256099942544/5224354917";
+    // Yavru Pudu gerçek AdMob reklam birimi kimlikleri
+    private static final String INTERSTITIAL_AD_ID = "ca-app-pub-8970917241268191/3748873313";
+    private static final String REWARDED_AD_ID = "ca-app-pub-8970917241268191/6844588751";
 
     private WebView webView;
     private InterstitialAd interstitialAd;
