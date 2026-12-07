@@ -445,10 +445,10 @@
   <div id="bottom-controls">
     <div id="meter-card">
       <div class="meter-labels">
-        <span id="lbl-power">GÜÇ: %62</span>
-        <span id="lbl-angle">AÇI: 36° (Ekranda Sürükle)</span>
+        <span id="lbl-power">GÜÇ: %64</span>
+        <span id="lbl-angle">AÇI: 38° (Ekranda Sürükle)</span>
       </div>
-      <div id="power-bar-bg"><div id="power-bar-fill" style="width:62%"></div></div>
+      <div id="power-bar-bg"><div id="power-bar-fill" style="width:64%"></div></div>
     </div>
     <button id="launch-btn">BASILI TUT VE FIRLAT 🚀</button>
   </div>
@@ -457,7 +457,7 @@
     <div class="path-header">
       <div>
         <div class="path-title" id="path-header-title">🦌 YAVRU PUDU - PATİKA YOLCULUĞU</div>
-        <div class="path-sub" id="path-header-sub">10'da Uzun Rakip • 20'de Çift Sıra • 30'da Geniş Kale!</div>
+        <div class="path-sub" id="path-header-sub">Hedefleri ve kaleyi yık! Son 1 parça kalınca bölüm atlar.</div>
       </div>
       <div class="dark-pill score-pill">⭐ <span id="path-score">0</span></div>
     </div>
@@ -491,7 +491,7 @@
 <script>
 (() => {
   const MAX_LEVEL = 1000;
-  const GRAVITY = 0.21;
+  const GRAVITY = 0.135;
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const pathCanvas = document.getElementById('path-canvas');
@@ -504,7 +504,7 @@
   let level = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('pudu_level') || '1', 10)));
   let score = parseInt(localStorage.getItem('pudu_score') || '0', 10);
   const maxLives = 5;
-  let lives = 5;
+  let lives = maxLives;
 
   let audioCtx = null;
   function unlockAudio() {
@@ -618,7 +618,7 @@
     score += pts;
     syncAndroidScore();
     if (x !== undefined && y !== undefined) {
-      floatingTexts.push({ text: '+' + pts, x, y, vy: -1.3, alpha: 1, color });
+      floatingTexts.push({ text: '+' + pts, x, y, vy: -1.1, alpha: 1, color });
     }
   }
 
@@ -628,7 +628,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
 
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -642,24 +642,34 @@
 
   let blocks = [];
   let targets = [];
-  let initialTargetCount = 1;
   let particles = [];
   let shockwaves = [];
   let floatingTexts = [];
   let wreckingBall = null;
 
-  // Sapan konumu ve orantılı küçük Yavru Pudu (r: 13.5)
   const sling = { x: 96, y: 0 };
-  let pudu = { x: 96, y: 0, vx: 0, vy: 0, r: 13.5, flying: false, trail: [], settledTimer: 0, animTime: 0 };
+  let pudu = {
+    x: 96,
+    y: 0,
+    vx: 0,
+    vy: 0,
+    r: 13.5,
+    flying: false,
+    trail: [],
+    settledTimer: 0,
+    animTime: 0,
+    tntPenaltyApplied: false
+  };
 
-  let aimAngle = 36;
-  let aimPower = 62;
+  let aimAngle = 38;
+  let aimPower = 64;
   let charging = false;
   let chargeDir = 1;
   let selectedPowerup = null;
   let usedPowerups = { lightning: false, ice: false, bomb: false };
   let levelCleared = false;
   let levelFailed = false;
+  let victoryScheduled = false;
 
   let pathAnimProgress = 1;
   let pathFromLevel = level;
@@ -684,27 +694,19 @@
   window.addEventListener('resize', resize);
 
   function addBlock(x, y, w, h, type) {
-    const hpMap = { glass: 24, wood: 58, stone: 125, tnt: 18 };
-    blocks.push({ x, y, w, h, vx: 0, vy: 0, type, hp: hpMap[type] || 58, hitCooldown: 0 });
+    const hpMap = { glass: 24, wood: 55, stone: 120, tnt: 18 };
+    blocks.push({ x, y, w, h, vx: 0, vy: 0, type, hp: hpMap[type] || 55, hitCooldown: 0 });
   }
 
   function addTarget(x, y, armored = false) {
-    targets.push({ x, y, r: 15.5, vx: 0, vy: 0, armored, hp: armored ? 75 : 32 });
+    targets.push({ x, y, r: 15.5, vx: 0, vy: 0, armored, hp: armored ? 72 : 30 });
   }
 
   function getLaunchSpeed() {
-    // Göz yormayan, Angry Birds gibi akıcı ve takip edilebilir hız
-    return 7.4 + (aimPower / 100) * 11.6;
+    // Daha yumuşak, göz yormayan ve görsel zevk veren akıcı hız
+    return 5.6 + (aimPower / 100) * 8.2;
   }
 
-  // =========================================================
-  // KADEMELİ BÖLÜM TASARIMI:
-  // - 1..9: Isınma (1-2 hedef, kısa kule)
-  // - 10..19: Uzun rakip kule (4-5 katlı)
-  // - 20..29: İki sıra rakip (önlü arkalı çift sıra)
-  // - 30..49: Enine geniş ve uzun kale (3 birim genişlik x 4-5 kat)
-  // - 50+: Dev kaleler + her 5 bölümde ve 30+ zor bölümlerde dev gülle!
-  // =========================================================
   function buildLevel(lvl) {
     blocks = [];
     targets = [];
@@ -714,6 +716,9 @@
     wreckingBall = null;
     levelCleared = false;
     levelFailed = false;
+    victoryScheduled = false;
+
+    // Her yeni oyun / yeni bölüm her zaman tam 5 / 5 canla başlar
     lives = maxLives;
     usedPowerups = { lightning: false, ice: false, bomb: false };
     selectedPowerup = null;
@@ -723,10 +728,9 @@
     const isLongRangeTen = (lvl % 10 === 0);
     const hasWreckingBall = (lvl % 5 === 0) || (lvl >= 30 && lvl % 3 === 0);
 
-    // Angry Birds gibi uzak mesafeden yay çizerek atış yapılacak mesafe
-    let baseStartX = Math.max(460, W * 0.82);
-    if (isLongRangeTen) baseStartX += 110;
-    else if (lvl >= 20) baseStartX += 55;
+    let baseStartX = Math.max(440, W * 0.8);
+    if (isLongRangeTen) baseStartX += 105;
+    else if (lvl >= 20) baseStartX += 50;
 
     const colW = 68;
     const floorH = 60;
@@ -735,7 +739,6 @@
     let maxTowerHeight = floorH * 2;
 
     if (lvl < 10) {
-      // 1-9. Bölümler: Keyifli başlangıç (1-2 hedef)
       const floors = lvl <= 4 ? 2 : 3;
       maxTowerHeight = floors * floorH;
       for (let f = 0; f < floors; f++) {
@@ -749,10 +752,9 @@
           addTarget(baseStartX + colW / 2, fy + floorH - 16, false);
         }
       }
-      addBlock(baseStartX - 36, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
       fortressRight = baseStartX + colW;
     } else if (lvl < 20) {
-      // 10-19. Bölümler: Daha UZUN (yüksek) rakip kule (4-5 katlı)
       const floors = lvl < 15 ? 4 : 5;
       maxTowerHeight = floors * floorH;
       for (let f = 0; f < floors; f++) {
@@ -766,7 +768,7 @@
           addTarget(baseStartX + colW / 2, fy + floorH - 16, false);
         }
       }
-      addBlock(baseStartX - 36, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
       fortressRight = baseStartX + colW;
       if (isLongRangeTen) {
         showToast(lang === 'tr'
@@ -774,7 +776,6 @@
           : `🎯 LEVEL ${lvl}: Long-range shot! Aim high!`);
       }
     } else if (lvl < 30) {
-      // 20-29. Bölümler: İKİ SIRA RAKİP (Önlü arkalı 2 ayrı sıra kule)
       const rowFloors = [3, lvl >= 25 ? 4 : 3];
       maxTowerHeight = Math.max(...rowFloors) * floorH;
       for (let r = 0; r < 2; r++) {
@@ -793,9 +794,8 @@
         }
         fortressRight = rx + colW;
       }
-      addBlock(baseStartX - 36, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
     } else {
-      // 30+ Bölümler: ENİNE GENİŞ VE UZUN KALE (3-4 birim genişlik x 4-6 kat yükseklik)
       const widthUnits = lvl >= 60 ? 4 : 3;
       const floors = lvl >= 50 ? 5 : 4;
       maxTowerHeight = floors * floorH;
@@ -823,17 +823,16 @@
         }
         fortressRight = ux + colW;
       }
-      addBlock(baseStartX - 36, groundY - 32, 32, 32, 'tnt');
+      addBlock(baseStartX - 42, groundY - 32, 32, 32, 'tnt');
     }
 
     if (targets.length === 0) {
       addTarget(baseStartX + colW / 2, groundY - 16, false);
     }
 
-    initialTargetCount = targets.length;
     worldWidth = Math.max(W + 140, fortressRight + 190);
     cameraX = Math.max(0, worldWidth - W);
-    previewPanTimer = 55;
+    previewPanTimer = 60;
 
     if (hasWreckingBall) {
       placeStationaryWreckingBall(fortressLeft, fortressRight, maxTowerHeight, lvl);
@@ -898,6 +897,7 @@
     pudu.flying = false;
     pudu.trail = [];
     pudu.settledTimer = 0;
+    pudu.tntPenaltyApplied = false;
     updateAimDisplay();
   }
 
@@ -945,8 +945,8 @@
     updatePowerupUI();
 
     if (key === 'lightning') {
-      pudu.vx *= 1.45;
-      pudu.vy *= 1.2;
+      pudu.vx *= 1.38;
+      pudu.vy *= 1.15;
       playTone(880, 'sawtooth', 0.22);
       spawnBurst(pudu.x, pudu.y, '#fde047', 16);
       shockwaves.push({ x: pudu.x, y: pudu.y, r: 10, maxR: 85, alpha: 0.9, color: '#fde047' });
@@ -1028,6 +1028,7 @@
     pudu.vy = -Math.sin(rad) * speed;
     pudu.flying = true;
     pudu.settledTimer = 0;
+    pudu.tntPenaltyApplied = false;
     lives--;
     updateHUD();
 
@@ -1036,20 +1037,20 @@
 
     if (selectedPowerup) {
       const p = selectedPowerup;
-      setTimeout(() => { if (pudu.flying) activateMidAirPowerup(p); }, 320);
+      setTimeout(() => { if (pudu.flying) activateMidAirPowerup(p); }, 420);
     }
   }
 
   function spawnBurst(x, y, color, count = 12) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 1.6 + Math.random() * 5.8;
-      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.2, r: 2.8 + Math.random() * 4, color, life: 30 + Math.random() * 18 });
+      const sp = 1.4 + Math.random() * 5.0;
+      particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.0, r: 2.8 + Math.random() * 4, color, life: 32 + Math.random() * 18 });
     }
   }
 
   function triggerExplosion(x, y, radius, power) {
-    screenShake = 13;
+    screenShake = 14;
     playTone(95, 'sawtooth', 0.35, 0.25);
     spawnBurst(x, y, '#ef4444', 22);
     spawnBurst(x, y, '#fde047', 14);
@@ -1062,8 +1063,8 @@
       const dist = Math.hypot(bx - x, by - y);
       if (dist < radius) {
         const factor = 1 - dist / radius;
-        b.vx += ((bx - x) / (dist || 1)) * 9 * factor;
-        b.vy -= 7 * factor;
+        b.vx += ((bx - x) / (dist || 1)) * 8.5 * factor;
+        b.vy -= 6.5 * factor;
         damageBlock(b, power * factor, true);
       }
     });
@@ -1082,8 +1083,7 @@
       const cx = b.x + b.w / 2;
       const cy = b.y + b.h / 2;
       if (b.type === 'tnt') {
-        addPoints(300, cx, cy, '#f87171');
-        if (!chainSafe) triggerExplosion(cx, cy, 180, 999);
+        if (!chainSafe) triggerExplosion(cx, cy, 175, 999);
         else spawnBurst(cx, cy, '#ef4444', 16);
       } else {
         const pts = b.type === 'stone' ? 150 : (b.type === 'wood' ? 90 : 60);
@@ -1122,15 +1122,34 @@
     return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= cr;
   }
 
+  function applyTntHitPenalty() {
+    if (pudu.tntPenaltyApplied) return;
+    pudu.tntPenaltyApplied = true;
+    lives = Math.max(0, lives - 1);
+    updateHUD();
+    pudu.vx = -Math.max(2.5, Math.abs(pudu.vx) * 0.45);
+    pudu.vy = -4.2;
+    playTone(110, 'sawtooth', 0.4, 0.3);
+    floatingTexts.push({
+      text: lang === 'tr' ? '-1 ❤️ TNT!' : '-1 ❤️ TNT!',
+      x: pudu.x,
+      y: pudu.y - 26,
+      vy: -0.95,
+      alpha: 1,
+      color: '#ef4444'
+    });
+    showToast(lang === 'tr' ? '💥 TNT\'ye çarptın! 1 can eksildi!' : '💥 Hit TNT! Lost 1 life!');
+  }
+
   function update() {
-    pudu.animTime += 0.11;
+    pudu.animTime += 0.1;
     if (screenShake > 0) screenShake *= 0.85;
 
     if (!pudu.flying && previewPanTimer > 0) previewPanTimer--;
-    else if (!pudu.flying) cameraX += (0 - cameraX) * 0.07;
+    else if (!pudu.flying) cameraX += (0 - cameraX) * 0.06;
 
     if (charging) {
-      aimPower += 1.35 * chargeDir;
+      aimPower += 1.25 * chargeDir;
       if (aimPower >= 100) { aimPower = 100; chargeDir = -1; }
       if (aimPower <= 22) { aimPower = 22; chargeDir = 1; }
       updateAimDisplay();
@@ -1141,7 +1160,7 @@
         wreckingBall.x = wreckingBall.anchorX;
         wreckingBall.y = wreckingBall.anchorY + wreckingBall.ropeLen;
       } else {
-        wreckingBall.vy += 0.75;
+        wreckingBall.vy += 0.65;
         wreckingBall.y += wreckingBall.vy;
         let hitSomething = (wreckingBall.y + wreckingBall.r >= groundY - 25);
         if (!hitSomething) {
@@ -1167,16 +1186,16 @@
       pudu.y += pudu.vy;
 
       const curSpeed = Math.hypot(pudu.vx, pudu.vy);
-      if (Math.random() < 0.75) pudu.trail.push({ x: pudu.x, y: pudu.y, r: 3.6, alpha: 0.88 });
+      if (Math.random() < 0.72) pudu.trail.push({ x: pudu.x, y: pudu.y, r: 3.4, alpha: 0.85 });
 
-      const targetCam = Math.max(0, Math.min(worldWidth - W, pudu.x - W * 0.32));
-      cameraX += (targetCam - cameraX) * 0.1;
+      const targetCam = Math.max(0, Math.min(worldWidth - W, pudu.x - W * 0.3));
+      cameraX += (targetCam - cameraX) * 0.08;
 
       if (pudu.y + pudu.r >= groundY) {
         pudu.y = groundY - pudu.r;
-        pudu.vy *= -0.4;
-        pudu.vx *= 0.8;
-        if (Math.abs(pudu.vx) < 0.7 && Math.abs(pudu.vy) < 1.2) pudu.settledTimer++;
+        pudu.vy *= -0.38;
+        pudu.vx *= 0.76;
+        if (Math.abs(pudu.vx) < 0.65 && Math.abs(pudu.vy) < 1.1) pudu.settledTimer++;
       }
 
       if (wreckingBall && !wreckingBall.cut) {
@@ -1184,31 +1203,37 @@
         const hitBall = Math.hypot(pudu.x - wreckingBall.x, pudu.y - wreckingBall.y) <= pudu.r + wreckingBall.r + 6;
         if (hitRope || hitBall) {
           wreckingBall.cut = true;
-          wreckingBall.vy = 6;
+          wreckingBall.vy = 5;
           spawnBurst(wreckingBall.x, wreckingBall.y - 25, '#fde047', 18);
           playTone(780, 'sawtooth', 0.2);
         }
       }
 
-      // Delici Pudu Fiziği: Duvarlara takılıp kalmaz, delip geçer
       blocks.forEach(b => {
         if (b.hp <= 0) return;
         if (b.hitCooldown > 0) { b.hitCooldown--; return; }
         if (circleRectCollide(pudu.x, pudu.y, pudu.r, b.x, b.y, b.w, b.h)) {
           b.hitCooldown = 8;
-          if (b.type === 'glass' || b.type === 'wood' || b.type === 'tnt') {
+          if (b.type === 'tnt') {
+            applyTntHitPenalty();
             damageBlock(b, 999);
-            pudu.vx *= 0.93;
-            pudu.vy *= 0.94;
+          } else if (b.type === 'glass') {
+            damageBlock(b, 999);
+            pudu.vx *= 0.86;
+            pudu.vy *= 0.88;
+          } else if (b.type === 'wood') {
+            damageBlock(b, 999);
+            pudu.vx *= 0.78;
+            pudu.vy *= 0.82;
           } else {
-            damageBlock(b, Math.max(115, curSpeed * 14));
+            damageBlock(b, Math.max(105, curSpeed * 14));
             if (b.hp <= 0) {
-              pudu.vx *= 0.84;
-              pudu.vy *= 0.86;
+              pudu.vx *= 0.7;
+              pudu.vy *= 0.75;
             } else {
               const bx = b.x + b.w / 2;
               pudu.x = (pudu.x < bx) ? (b.x - pudu.r - 2) : (b.x + b.w + pudu.r + 2);
-              pudu.vx *= 0.55;
+              pudu.vx *= 0.45;
             }
           }
         }
@@ -1217,25 +1242,27 @@
       targets.forEach(t => {
         if (t.hp > 0 && Math.hypot(pudu.x - t.x, pudu.y - t.y) <= pudu.r + t.r) {
           damageTarget(t, 999);
-          pudu.vx *= 0.96;
+          pudu.vx *= 0.88;
         }
       });
 
-      if (pudu.x > worldWidth + 80 || pudu.x < -80 || pudu.settledTimer > 34) {
+      if (pudu.x > worldWidth + 80 || pudu.x < -80 || pudu.settledTimer > 42) {
         pudu.flying = false;
         checkRoundEnd();
       }
     }
 
+    let blocksMoving = false;
     blocks.forEach(b => {
       if (b.hp <= 0) return;
-      b.vy += 0.34;
+      b.vy += 0.28;
       b.x += b.vx;
       b.y += b.vy;
-      b.vx *= 0.88;
+      b.vx *= 0.86;
+      if (Math.abs(b.vx) > 0.35 || Math.abs(b.vy) > 0.6) blocksMoving = true;
 
       if (b.y + b.h >= groundY) {
-        if (b.vy > 6.0) damageBlock(b, b.vy * 5);
+        if (b.vy > 5.4) damageBlock(b, b.vy * 5);
         b.y = groundY - b.h;
         b.vy = 0;
       }
@@ -1244,7 +1271,7 @@
         if (other === b || other.hp <= 0) return;
         const overlapX = b.x < other.x + other.w - 3 && b.x + b.w > other.x + 3;
         if (overlapX && b.y + b.h >= other.y && b.y + b.h <= other.y + 18 && b.vy >= 0) {
-          if (b.vy > 6.0) {
+          if (b.vy > 5.4) {
             damageBlock(b, b.vy * 4);
             damageBlock(other, b.vy * 4);
           }
@@ -1256,12 +1283,12 @@
 
     targets.forEach(t => {
       if (t.hp <= 0) return;
-      t.vy += 0.34;
+      t.vy += 0.28;
       t.y += t.vy;
       if (t.y + t.r >= groundY) { t.y = groundY - t.r; t.vy = 0; }
       blocks.forEach(b => {
         if (b.hp > 0 && circleRectCollide(t.x, t.y, t.r, b.x, b.y, b.w, b.h)) {
-          if (b.vy > 2.4) damageTarget(t, b.vy * 16);
+          if (b.vy > 2.2) damageTarget(t, b.vy * 16);
           else if (t.y < b.y && t.vy >= 0) { t.y = b.y - t.r; t.vy = 0; }
         }
       });
@@ -1270,36 +1297,47 @@
     blocks = blocks.filter(b => b.hp > 0);
     targets = targets.filter(t => t.hp > 0);
 
-    if (!levelCleared && targets.length === 0) {
-      levelCleared = true;
-      const bonus = lives * 250;
-      if (bonus > 0) addPoints(bonus, W / 2 + cameraX, groundY - 140, '#fde047');
-      setTimeout(openLevelComplete, 600);
+    // Kazanma şartı: TÜM yeşil hedefler yok edilmiş olmalı VE engellerden en fazla 1 parça kalmış olmalı
+    if (!levelCleared && targets.length === 0 && blocks.length <= 1) {
+      if (blocks.length === 1) {
+        const lastPiece = blocks[0];
+        damageBlock(lastPiece, 9999, true);
+        blocks = [];
+        showToast(lang === 'tr' ? '✨ Son 1 parça da temizlendi! Bölüm geçildi!' : '✨ Last 1 piece cleared! Level complete!');
+      }
+      if (!pudu.flying && !blocksMoving && !victoryScheduled) {
+        levelCleared = true;
+        victoryScheduled = true;
+        const bonus = lives * 250;
+        if (bonus > 0) addPoints(bonus, W / 2 + cameraX, groundY - 140, '#fde047');
+        setTimeout(openLevelComplete, 1250);
+      }
     }
 
-    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.life--; });
+    particles.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life--; });
     particles = particles.filter(p => p.life > 0);
 
-    shockwaves.forEach(sw => { sw.r += (sw.maxR - sw.r) * 0.2; sw.alpha -= 0.04; });
+    shockwaves.forEach(sw => { sw.r += (sw.maxR - sw.r) * 0.18; sw.alpha -= 0.035; });
     shockwaves = shockwaves.filter(sw => sw.alpha > 0);
 
-    floatingTexts.forEach(ft => { ft.y += ft.vy; ft.alpha -= 0.018; });
+    floatingTexts.forEach(ft => { ft.y += ft.vy; ft.alpha -= 0.015; });
     floatingTexts = floatingTexts.filter(ft => ft.alpha > 0);
 
-    pudu.trail.forEach(tr => tr.alpha -= 0.022);
+    pudu.trail.forEach(tr => tr.alpha -= 0.018);
     pudu.trail = pudu.trail.filter(tr => tr.alpha > 0);
   }
 
   function checkRoundEnd() {
-    if (levelCleared || targets.length === 0) return;
+    if (levelCleared || victoryScheduled) return;
 
-    // SON 1 PARÇA / HEDEF KALDIYSA OYUNCUYU SIKMADAN OTOMATİK TEMİZLE VE BÖLÜM ATLA!
-    if (initialTargetCount >= 2 && targets.length === 1) {
-      const lastTarget = targets[0];
-      showToast(lang === 'tr' ? '✨ Son parça da temizlendi! Bölüm geçildi!' : '✨ Last piece cleared! Level complete!');
-      damageTarget(lastTarget, 9999);
-      targets = [];
-      return;
+    // Hedefler bittiyse ve en fazla 1 parça kaldıysa kazanma akışına bırak
+    if (targets.length === 0 && blocks.length <= 1) return;
+
+    // Hedefler bitti ama kalenin yarısı / 2+ engel hala ayaktaysa oyuncuya bildir
+    if (targets.length === 0 && blocks.length > 1 && lives > 0) {
+      showToast(lang === 'tr'
+        ? `🧱 Hedefler tamam! Kalan ${blocks.length} engeli de yık (Son 1 parça kalınca atlar)!`
+        : `🧱 Targets cleared! Smash remaining ${blocks.length} blocks!`);
     }
 
     if (lives > 0) {
@@ -1316,12 +1354,12 @@
         } catch (e) { window.onAdRewardEarned(); }
       };
 
-      document.getElementById('res-title').textContent = lang === 'tr' ? '5 CAN TÜKENDİ!' : 'ALL 5 LIVES USED!';
+      document.getElementById('res-title').textContent = lang === 'tr' ? 'CANLAR TÜKENDİ!' : 'OUT OF LIVES!';
       document.getElementById('res-desc').textContent = lang === 'tr'
-        ? 'Reklam izleyerek 5 canını hemen doldurabilir veya bölümü yeniden başlatabilirsin.'
-        : 'Watch a short ad to refill 5 lives immediately or restart the level.';
+        ? 'Reklam izleyerek 5 canını hemen doldurabilir veya bölümü tam canla yeniden başlatabilirsin.'
+        : 'Watch a short ad to refill 5 lives immediately or restart the level with full lives.';
       document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
-      document.getElementById('res-btn').textContent = lang === 'tr' ? 'BÖLÜMÜ TEKRAR OYNA 🔄' : 'RETRY LEVEL 🔄';
+      document.getElementById('res-btn').textContent = lang === 'tr' ? 'BÖLÜMÜ TEKRAR OYNA (5/5 CAN) 🔄' : 'RETRY LEVEL (5/5 LIVES) 🔄';
       document.getElementById('res-btn').onclick = () => {
         adBtn.classList.add('hidden');
         document.getElementById('result-modal').classList.add('hidden');
@@ -1336,15 +1374,17 @@
     document.getElementById('res-ad-btn').classList.add('hidden');
 
     if (completedLvl >= MAX_LEVEL) {
+      lives = maxLives;
       syncAndroidScore();
       startFinale1000();
       return;
     }
 
     level = Math.min(MAX_LEVEL, level + 1);
+    lives = maxLives;
+    updateHUD();
     syncAndroidScore();
 
-    // Her 10 seviyede bir geçiş reklamı
     try {
       if (completedLvl % 10 === 0 && window.AndroidScore && typeof window.AndroidScore.showAd === 'function') {
         window.AndroidScore.showAd();
@@ -1810,6 +1850,7 @@
 
     replayBtn.onclick = () => {
       level = 1;
+      lives = maxLives;
       syncAndroidScore();
       modal.classList.add('hidden');
       openPathMap(1, 1);
@@ -1886,7 +1927,6 @@
     ctx.fillStyle = dirtGrad;
     ctx.fillRect(0, groundY + 10, worldWidth + 300, H - groundY);
 
-    // Angry Birds tarzı Y-Sapan ve esnek lastik
     ctx.fillStyle = '#451a03';
     ctx.beginPath();
     ctx.roundRect(sling.x - 5, sling.y + 10, 10, groundY - sling.y - 8, 4);
@@ -1905,7 +1945,6 @@
       const vx0 = Math.cos(rad) * speed;
       const vy0 = -Math.sin(rad) * speed;
 
-      // Gerilmiş sapan lastiği çizgileri
       const pullBack = 10 + (aimPower / 100) * 14;
       const pouchX = sling.x - Math.cos(rad) * pullBack;
       const pouchY = sling.y + Math.sin(rad) * pullBack;
@@ -1917,12 +1956,12 @@
       ctx.lineTo(sling.x + 9, sling.y - 7);
       ctx.stroke();
 
-      // Uzak mesafe nişan noktaları
-      for (let step = 2; step <= 26; step += 2) {
-        const px = sling.x + vx0 * step * 1.45;
-        const py = sling.y + vy0 * step * 1.45 + 0.5 * GRAVITY * Math.pow(step * 1.45, 2);
+      for (let step = 2; step <= 32; step += 2) {
+        const dt = step * 1.85;
+        const px = sling.x + vx0 * dt;
+        const py = sling.y + vy0 * dt + 0.5 * GRAVITY * dt * dt;
         if (py < groundY) {
-          ctx.fillStyle = `rgba(254, 240, 138, ${Math.max(0.18, 1 - step / 28)})`;
+          ctx.fillStyle = `rgba(254, 240, 138, ${Math.max(0.18, 1 - step / 34)})`;
           ctx.beginPath();
           ctx.arc(px, py, 3.5, 0, Math.PI * 2);
           ctx.fill();
