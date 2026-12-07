@@ -339,7 +339,7 @@
     box-shadow: 0 16px 36px rgba(0,0,0,0.55);
   }
   .result-card h2 {
-    font-size: 22px;
+    font-size: 21px;
     color: #fde047;
     margin-bottom: 8px;
   }
@@ -474,8 +474,8 @@
     <div class="path-actions">
       <div class="demo-bar">
         <button class="demo-mini-btn" id="demo-lvl12-btn">🏰 12. Blm Uzun</button>
-        <button class="demo-mini-btn" id="demo-lvl22-btn">⚔️ 22. Blm 2 Sıra</button>
-        <button class="demo-mini-btn" id="demo-lvl32-btn">⛓️ 32. Blm Geniş</button>
+        <button class="demo-mini-btn" id="demo-lvl22-btn">⚔️ 22. Blm 10 Can</button>
+        <button class="demo-mini-btn" id="demo-lvl55-btn">⛓️ 55. Blm 15+ Can</button>
       </div>
       <button id="path-continue-btn">PATİKADA İLERLE (BÖLÜM 1 / 1000) ▶</button>
     </div>
@@ -486,7 +486,7 @@
       <h2 id="res-title">BÖLÜM TAMAMLANDI!</h2>
       <p id="res-desc">Yavru Pudu patikada bir adım daha yükseliyor!</p>
       <div class="result-score" id="res-score">TOPLAM PUAN: 0</div>
-      <button class="modal-btn ad-primary hidden" id="res-ad-btn">🎬 REKLAM İZLE (+5 CAN DOLDUR)</button>
+      <button class="modal-btn ad-primary hidden" id="res-ad-btn">🎬 REKLAM İZLE (+CAN DOLDUR)</button>
       <button class="modal-btn" id="res-btn">PATİKA YOLUNDA İLERLE 🦌</button>
     </div>
   </div>
@@ -501,7 +501,6 @@
 (() => {
   const MAX_LEVEL = 1000;
   const GRAVITY = 0.135;
-  const maxLives = 5;
   const canvas = document.getElementById('game-canvas');
   const ctx = canvas.getContext('2d');
   const pathCanvas = document.getElementById('path-canvas');
@@ -509,10 +508,22 @@
   const finaleCanvas = document.getElementById('finale-canvas');
   const fctx = finaleCanvas.getContext('2d');
 
+  // Seviyeye göre maksimum can:
+  // 1-20: 5 can
+  // 21-49: 10 can
+  // 50-100: 15 can (50 sonrası her seviyede zorlukla birlikte kademeli artar)
+  function getMaxLivesForLevel(lvl) {
+    if (lvl <= 20) return 5;
+    if (lvl <= 49) return 10;
+    if (lvl <= 100) return 15;
+    return 15 + (lvl - 100);
+  }
+
   let lang = 'tr';
   let soundOn = true;
   let level = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('pudu_level') || '1', 10)));
   let score = parseInt(localStorage.getItem('pudu_score') || '0', 10);
+  let maxLives = getMaxLivesForLevel(level);
 
   const savedLivesRaw = localStorage.getItem('pudu_lives');
   let lives = savedLivesRaw === null
@@ -603,6 +614,8 @@
   }
 
   function syncState() {
+    maxLives = getMaxLivesForLevel(level);
+    lives = Math.min(maxLives, Math.max(0, lives));
     document.getElementById('hud-score').textContent = score;
     document.getElementById('path-score').textContent = score;
     localStorage.setItem('pudu_score', String(score));
@@ -628,13 +641,16 @@
   }
 
   window.onAdRewardEarned = function() {
+    maxLives = getMaxLivesForLevel(level);
     lives = maxLives;
     levelFailed = false;
     document.getElementById('result-modal').classList.add('hidden');
     syncState();
     updateHUD();
     resetPudu();
-    showToast(lang === 'tr' ? '🎬 Ödül Alındı: 5 Can Dolduruldu!' : '🎬 Reward Earned: 5 Lives Refilled!');
+    showToast(lang === 'tr'
+      ? `🎬 Ödül Alındı: ${maxLives} Can Dolduruldu!`
+      : `🎬 Reward Earned: ${maxLives} Lives Refilled!`);
   };
 
   window.onAdRewardLoading = function() {
@@ -655,7 +671,7 @@
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
   let dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -735,7 +751,8 @@
     return 5.6 + (aimPower / 100) * 8.2;
   }
 
-  function buildLevel(lvl) {
+  function buildLevel(lvl, options = {}) {
+    const { fullCapOnJump = false } = options;
     clearTimeout(roundEndTimeout);
     blocks = [];
     targets = [];
@@ -747,7 +764,16 @@
     levelFailed = false;
     victoryScheduled = false;
 
-    // Can yenilenmez: önceki oyundan kalan can aynen devam eder!
+    const prevMaxLives = maxLives;
+    maxLives = getMaxLivesForLevel(lvl);
+
+    if (fullCapOnJump || maxLives > prevMaxLives) {
+      lives = maxLives;
+    } else {
+      lives = Math.min(maxLives, Math.max(0, lives));
+    }
+    syncState();
+
     usedPowerups = { lightning: false, ice: false, bomb: false };
     selectedPowerup = null;
     updatePowerupUI();
@@ -780,7 +806,6 @@
           addTarget(baseStartX + colW / 2, fy + floorH - 16, false);
         }
       }
-      // TNT engel olarak kalenin önünde durur; çarparsan can gider!
       addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
       fortressRight = baseStartX + colW;
     } else if (lvl < 20) {
@@ -854,6 +879,9 @@
         fortressRight = ux + colW;
       }
       addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
+      if (lvl >= 50) {
+        addBlock(baseStartX + colW * 2 + 8, groundY - 34, 34, 34, 'tnt');
+      }
     }
 
     if (targets.length === 0) {
@@ -947,6 +975,7 @@
   }
 
   function updateHUD() {
+    maxLives = getMaxLivesForLevel(level);
     const livesLabel = lives < maxLives ? `${lives} / ${maxLives} +` : `${lives} / ${maxLives}`;
     document.getElementById('hud-lives').textContent = livesLabel;
     document.getElementById('hud-level').textContent = lang === 'tr' ? `BÖLÜM ${level} / ${MAX_LEVEL}` : `LEVEL ${level} / ${MAX_LEVEL}`;
@@ -1120,7 +1149,6 @@
     }
   }
 
-  // TNT patlaması SADECE Pudu'ya zarar verir ve 1 can düşürür; asla kaleyi/hedefleri yok etmez!
   function detonateTntTrap(tntBlock) {
     if (tntBlock.hp <= 0) return;
     tntBlock.hp = 0;
@@ -1153,8 +1181,8 @@
       });
 
       showToast(lang === 'tr'
-        ? `💥 TNT patladı! 1 can düştü (Kalan: ${lives}/5). Tekrar dene!`
-        : `💥 TNT exploded! Lost 1 life (Left: ${lives}/5). Try again!`);
+        ? `💥 TNT patladı! 1 can düştü (Kalan: ${lives}/${maxLives}). Tekrar dene!`
+        : `💥 TNT exploded! Lost 1 life (Left: ${lives}/${maxLives}). Try again!`);
 
       clearTimeout(roundEndTimeout);
       roundEndTimeout = setTimeout(() => {
@@ -1372,10 +1400,8 @@
     blocks = blocks.filter(b => b.hp > 0);
     targets = targets.filter(t => t.hp > 0);
 
-    // Kalan kırılabilir engelleri say (TNT hariç)
     const remainingObstacles = blocks.filter(b => b.type !== 'tnt');
 
-    // Kazanma şartı: TNT'ye yakalanmadan TÜM hedefler yok edilmiş VE kırılabilir engellerden en fazla 1 parça kalmış olmalı
     if (!levelCleared && !pudu.hitTntThisShot && targets.length === 0 && remainingObstacles.length <= 1) {
       if (remainingObstacles.length === 1) {
         damageBlock(remainingObstacles[0], 9999);
@@ -1412,13 +1438,17 @@
     const mainBtn = document.getElementById('res-btn');
 
     adBtn.classList.remove('hidden');
-    adBtn.textContent = lang === 'tr' ? '🎬 REKLAM İZLE (+5 CAN DOLDUR)' : '🎬 WATCH AD (+5 LIVES)';
+    adBtn.textContent = lang === 'tr'
+      ? `🎬 REKLAM İZLE (+${maxLives} CAN DOLDUR)`
+      : `🎬 WATCH AD (+${maxLives} LIVES)`;
     adBtn.onclick = requestRewardedAd;
 
-    document.getElementById('res-title').textContent = lang === 'tr' ? 'CANLAR TÜKENDİ! (0 / 5 ❤️)' : 'OUT OF LIVES! (0 / 5 ❤️)';
+    document.getElementById('res-title').textContent = lang === 'tr'
+      ? `CANLAR TÜKENDİ! (0 / ${maxLives} ❤️)`
+      : `OUT OF LIVES! (0 / ${maxLives} ❤️)`;
     document.getElementById('res-desc').textContent = lang === 'tr'
-      ? `Bölüm ${level} mücadelesine kaldığın yerden devam etmek için reklam izleyip 5 canını hemen doldur!`
-      : `Watch a short ad to refill 5 lives and continue Level ${level} right where you left off!`;
+      ? `Bölüm ${level} mücadelesine kaldığın yerden devam etmek için reklam izleyip ${maxLives} canını hemen doldur!`
+      : `Watch a short ad to refill ${maxLives} lives and continue Level ${level} right where you left off!`;
     document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
 
     mainBtn.classList.add('muted-secondary');
@@ -1428,9 +1458,10 @@
       mainBtn.classList.remove('muted-secondary');
       document.getElementById('result-modal').classList.add('hidden');
       level = 1;
+      maxLives = getMaxLivesForLevel(1);
       lives = maxLives;
       syncState();
-      buildLevel(level);
+      buildLevel(level, { fullCapOnJump: true });
     };
     document.getElementById('result-modal').classList.remove('hidden');
   }
@@ -1442,7 +1473,6 @@
     const remainingObstacles = blocks.filter(b => b.type !== 'tnt');
     if (targets.length === 0 && remainingObstacles.length <= 1) return;
 
-    // Hedefler veya kalenin yarısı kaldıysa 1 can eksilir ve kaydedilir
     lives = Math.max(0, lives - 1);
     syncState();
     updateHUD();
@@ -1482,8 +1512,20 @@
       return;
     }
 
-    level = Math.min(MAX_LEVEL, level + 1);
-    // Kalan can aynen sonraki bölüme devreder (yenilenmez!)
+    const nextLvl = Math.min(MAX_LEVEL, completedLvl + 1);
+    const oldCap = getMaxLivesForLevel(completedLvl);
+    const newCap = getMaxLivesForLevel(nextLvl);
+    const capIncreased = newCap > oldCap;
+
+    level = nextLvl;
+    maxLives = newCap;
+
+    if (capIncreased) {
+      lives = newCap;
+    } else {
+      lives = Math.min(maxLives, Math.max(0, lives));
+    }
+
     updateHUD();
     syncState();
 
@@ -1493,10 +1535,24 @@
       }
     } catch (e) {}
 
-    document.getElementById('res-title').textContent = lang === 'tr' ? `BÖLÜM ${completedLvl} TAMAMLANDI! 🎉` : `LEVEL ${completedLvl} CLEARED! 🎉`;
-    document.getElementById('res-desc').textContent = lang === 'tr'
-      ? `Kalan Canın: ${lives} / ${maxLives} ❤️ — Bölüm ${level} / ${MAX_LEVEL} taşına bu haklarınla devam ediyorsun!`
-      : `Remaining Lives: ${lives} / ${maxLives} ❤️ — Continuing to Level ${level} / ${MAX_LEVEL}!`;
+    if (completedLvl === 20 && nextLvl === 21) {
+      document.getElementById('res-title').textContent = 'CONGRATULATIONS! LIVES INCREASED TO 10!';
+      document.getElementById('res-desc').textContent =
+        'You reached advanced levels! Your lives are now 10 / 10 ❤️ as Baby Pudu advances to Level 21 / 1000.';
+    } else if (capIncreased) {
+      document.getElementById('res-title').textContent = `CONGRATULATIONS! LIVES INCREASED TO ${newCap}!`;
+      document.getElementById('res-desc').textContent = lang === 'tr'
+        ? `İleri seviyeye geçildi! Can kapasiten artık ${newCap} / ${newCap} ❤️ (Bölüm ${nextLvl} / ${MAX_LEVEL}).`
+        : `Advanced stage unlocked! Lives are now ${newCap} / ${newCap} ❤️ (Level ${nextLvl} / ${MAX_LEVEL}).`;
+    } else {
+      document.getElementById('res-title').textContent = lang === 'tr'
+        ? `BÖLÜM ${completedLvl} TAMAMLANDI! 🎉`
+        : `LEVEL ${completedLvl} CLEARED! 🎉`;
+      document.getElementById('res-desc').textContent = lang === 'tr'
+        ? `Kalan Canın: ${lives} / ${maxLives} ❤️ — Bölüm ${nextLvl} / ${MAX_LEVEL} taşına bu haklarınla devam ediyorsun!`
+        : `Remaining Lives: ${lives} / ${maxLives} ❤️ — Continuing to Level ${nextLvl} / ${MAX_LEVEL}!`;
+    }
+
     document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
     mainBtn.textContent = lang === 'tr' ? 'PATİKA YOLUNDA İLERLE 🦌' : 'WALK THE TRAIL 🦌';
     mainBtn.onclick = () => {
@@ -1634,8 +1690,8 @@
 
     document.getElementById('path-header-title').textContent = lang === 'tr' ? '🦌 YAVRU PUDU - PATİKA YOLCULUĞU' : '🦌 BABY PUDU - TRAIL JOURNEY';
     document.getElementById('path-header-sub').textContent = lang === 'tr'
-      ? `Kalan Can: ${lives} / ${maxLives} ❤️ — TNT'ye dikkat et!`
-      : `Lives Left: ${lives} / ${maxLives} ❤️ — Watch out for TNT!`;
+      ? `Can: ${lives} / ${maxLives} ❤️ — 21+ Blm: 10 Can | 50-100 Blm: 15 Can`
+      : `Lives: ${lives} / ${maxLives} ❤️ — Lvl 21+: 10 | Lvl 50-100: 15+`;
     document.getElementById('path-continue-btn').textContent = lang === 'tr'
       ? `PATİKADA İLERLE (BÖLÜM ${toLvl} / ${MAX_LEVEL}) ▶`
       : `CONTINUE ON TRAIL (LEVEL ${toLvl} / ${MAX_LEVEL}) ▶`;
@@ -1952,6 +2008,7 @@
 
     replayBtn.onclick = () => {
       level = 1;
+      maxLives = getMaxLivesForLevel(1);
       lives = maxLives;
       syncState();
       modal.classList.add('hidden');
@@ -2252,11 +2309,13 @@
     if (lives < maxLives) {
       requestRewardedAd();
     } else {
-      showToast(lang === 'tr' ? '❤️ Canların zaten dolu (5 / 5)!' : '❤️ Lives are already full (5 / 5)!');
+      showToast(lang === 'tr'
+        ? `❤️ Canların zaten dolu (${maxLives} / ${maxLives})!`
+        : `❤️ Lives are already full (${maxLives} / ${maxLives})!`);
     }
   });
   document.getElementById('btn-map').addEventListener('click', () => openPathMap(level, level));
-  document.getElementById('btn-restart').addEventListener('click', () => buildLevel(level));
+  document.getElementById('btn-restart').addEventListener('click', () => buildLevel(level, { fullCapOnJump: true }));
   document.getElementById('btn-sound').addEventListener('click', (e) => {
     soundOn = !soundOn;
     e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
@@ -2275,17 +2334,20 @@
   document.getElementById('demo-lvl12-btn').addEventListener('click', () => {
     unlockAudio();
     document.getElementById('path-modal').classList.add('hidden');
-    buildLevel(12);
+    level = 12;
+    buildLevel(12, { fullCapOnJump: true });
   });
   document.getElementById('demo-lvl22-btn').addEventListener('click', () => {
     unlockAudio();
     document.getElementById('path-modal').classList.add('hidden');
-    buildLevel(22);
+    level = 22;
+    buildLevel(22, { fullCapOnJump: true });
   });
-  document.getElementById('demo-lvl32-btn').addEventListener('click', () => {
+  document.getElementById('demo-lvl55-btn').addEventListener('click', () => {
     unlockAudio();
     document.getElementById('path-modal').classList.add('hidden');
-    buildLevel(32);
+    level = 55;
+    buildLevel(55, { fullCapOnJump: true });
   });
 
   resize();
