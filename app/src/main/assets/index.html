@@ -46,7 +46,7 @@
   .hud-left, .hud-right {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     pointer-events: auto;
   }
   .hud-right {
@@ -57,16 +57,16 @@
   .hud-right-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .icon-btn {
-    width: 42px;
-    height: 42px;
-    border-radius: 14px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
     border: 2px solid rgba(255,255,255,0.45);
     background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-    box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0,0,0,0.3);
-    font-size: 18px;
+    box-shadow: 0 3px 0 #78350f, 0 5px 10px rgba(0,0,0,0.3);
+    font-size: 16px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -76,17 +76,17 @@
   }
   .icon-btn:active {
     transform: translateY(2px);
-    box-shadow: 0 2px 0 #78350f;
+    box-shadow: 0 1px 0 #78350f;
   }
   .pill-box {
-    height: 36px;
-    padding: 0 12px;
-    border-radius: 18px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 17px;
     background: linear-gradient(180deg, #ffffff 0%, #fee2e2 100%);
     border: 2px solid #ef4444;
     color: #991b1b;
     font-weight: 900;
-    font-size: 13px;
+    font-size: 12px;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -96,30 +96,30 @@
   }
   .dark-pill {
     height: 32px;
-    padding: 0 12px;
+    padding: 0 10px;
     border-radius: 16px;
     background: linear-gradient(180deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.95) 100%);
     border: 1.5px solid #f59e0b;
     color: #fde047;
     font-weight: 900;
-    font-size: 12px;
+    font-size: 11.5px;
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     box-shadow: 0 4px 10px rgba(0,0,0,0.32);
     white-space: nowrap;
   }
   .score-pill {
     border-color: #38bdf8;
     color: #f8fafc;
-    font-size: 13px;
+    font-size: 12px;
   }
   .score-pill span {
     color: #fde047;
   }
   #powerup-bar {
     position: absolute;
-    top: 62px;
+    top: 58px;
     left: 10px;
     display: flex;
     align-items: center;
@@ -159,17 +159,17 @@
   #pwr-bomb { background: radial-gradient(circle at 30% 30%, #64748b, #0f172a); }
   #toast-banner {
     position: absolute;
-    top: 108px;
+    top: 104px;
     left: 50%;
     transform: translateX(-50%);
-    padding: 8px 18px;
+    padding: 8px 16px;
     border-radius: 22px;
     background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
     border: 2px solid #fbbf24;
     color: #fef08a;
     font-weight: 800;
-    font-size: 12.5px;
-    z-index: 22;
+    font-size: 12px;
+    z-index: 95;
     white-space: nowrap;
     box-shadow: 0 6px 16px rgba(0,0,0,0.4);
     opacity: 0;
@@ -238,6 +238,203 @@
     transform: translateY(3px);
     box-shadow: 0 2px 0 #7c2d12;
   }
+
+  /* ANA MENÜ & AYARLAR MODALI */
+  #main-menu-modal {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #0284c7 0%, #0369a1 32%, #15803d 70%, #064e3b 100%);
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+  }
+  #main-menu-modal.hidden {
+    display: none;
+  }
+  .menu-card {
+    width: 100%;
+    max-width: 370px;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 41, 59, 0.96) 100%);
+    border: 3px solid #fbbf24;
+    border-radius: 28px;
+    padding: 24px 20px;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.55);
+  }
+  .menu-emblem {
+    font-size: 54px;
+    line-height: 1;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
+  }
+  .menu-title {
+    font-size: 24px;
+    font-weight: 900;
+    color: #fde047;
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+  }
+  .menu-subtitle {
+    font-size: 13px;
+    font-weight: 700;
+    color: #bae6fd;
+    margin-top: 4px;
+    margin-bottom: 20px;
+  }
+  .menu-btn {
+    width: 100%;
+    height: 56px;
+    border-radius: 18px;
+    border: 2.5px solid #fef08a;
+    font-size: 16px;
+    font-weight: 900;
+    color: #ffffff;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.45);
+    cursor: pointer;
+    margin-bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.2;
+  }
+  .menu-btn:active {
+    transform: translateY(2px);
+  }
+  .menu-btn.new-game {
+    background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+    box-shadow: 0 5px 0 #7c2d12, 0 8px 16px rgba(0,0,0,0.35);
+  }
+  .menu-btn.saved-game {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+    border-color: #bbf7d0;
+    box-shadow: 0 5px 0 #14532d, 0 8px 16px rgba(0,0,0,0.35);
+  }
+  .menu-btn.saved-game.disabled {
+    opacity: 0.42;
+    pointer-events: none;
+    filter: grayscale(0.6);
+  }
+  .menu-btn-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fef9c3;
+    opacity: 0.95;
+  }
+  .menu-btn.settings-btn {
+    height: 48px;
+    background: linear-gradient(180deg, #334155 0%, #1e293b 100%);
+    border-color: #94a3b8;
+    box-shadow: 0 4px 0 #0f172a;
+    font-size: 15px;
+    margin-bottom: 0;
+  }
+  .lang-quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .lang-chip {
+    height: 36px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(255,255,255,0.28);
+    background: rgba(15, 23, 42, 0.85);
+    color: #e2e8f0;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .lang-chip.active {
+    border-color: #fde047;
+    background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    color: #ffffff;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
+  }
+
+  #settings-modal {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 13, 22, 0.86);
+    backdrop-filter: blur(5px);
+    z-index: 92;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #settings-modal.hidden {
+    display: none;
+  }
+  .settings-card {
+    width: 100%;
+    max-width: 356px;
+    background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+    border: 2.5px solid #fbbf24;
+    border-radius: 24px;
+    padding: 20px;
+    color: #fff;
+    text-align: center;
+    box-shadow: 0 16px 36px rgba(0,0,0,0.6);
+  }
+  .settings-card h3 {
+    font-size: 20px;
+    color: #fde047;
+    margin-bottom: 14px;
+  }
+  .settings-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+  .lang-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .lang-option-btn {
+    height: 44px;
+    border-radius: 14px;
+    border: 2px solid rgba(255,255,255,0.25);
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .lang-option-btn.active {
+    border-color: #fde047;
+    background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+  }
+  .sound-toggle-row {
+    width: 100%;
+    height: 46px;
+    border-radius: 14px;
+    border: 2px solid #38bdf8;
+    background: rgba(15, 23, 42, 0.9);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    margin-bottom: 16px;
+  }
+
   #path-modal {
     position: absolute;
     inset: 0;
@@ -255,20 +452,21 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 8px;
     background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
     border: 2px solid #fbbf24;
     border-radius: 18px;
-    padding: 11px 14px;
+    padding: 10px 12px;
     color: #fff;
     box-shadow: 0 6px 18px rgba(0,0,0,0.35);
   }
   .path-title {
-    font-size: 14.5px;
+    font-size: 14px;
     font-weight: 900;
     color: #fde047;
   }
   .path-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     color: #cbd5e1;
     margin-top: 2px;
   }
@@ -309,7 +507,7 @@
     box-shadow: 0 5px 0 #14532d, 0 8px 18px rgba(0,0,0,0.4);
     color: #ffffff;
     text-shadow: 0 2px 3px rgba(0,0,0,0.45);
-    font-size: 16.5px;
+    font-size: 16px;
     font-weight: 900;
     cursor: pointer;
   }
@@ -451,8 +649,54 @@
 <div id="game-container">
   <canvas id="game-canvas"></canvas>
 
+  <!-- ANA MENÜ EKRANI -->
+  <div id="main-menu-modal">
+    <div class="menu-card">
+      <div class="menu-emblem">🦌</div>
+      <div class="menu-title" id="menu-game-title">YAVRU PUDU</div>
+      <div class="menu-subtitle" id="menu-game-sub">Patika Yolculuğu • 1000 Bölüm</div>
+
+      <div class="lang-quick-row">
+        <button class="lang-chip" data-lang="tr">🇹🇷 TR</button>
+        <button class="lang-chip" data-lang="en">🇬🇧 EN</button>
+        <button class="lang-chip" data-lang="es">🇪🇸 ES</button>
+        <button class="lang-chip" data-lang="de">🇩🇪 DE</button>
+      </div>
+
+      <button class="menu-btn new-game" id="menu-new-btn">
+        <span id="menu-new-label">YENİ OYUN</span>
+        <span class="menu-btn-sub" id="menu-new-sub">Bölüm 1'den Başla</span>
+      </button>
+
+      <button class="menu-btn saved-game" id="menu-saved-btn">
+        <span id="menu-saved-label">KAYITLI OYUN</span>
+        <span class="menu-btn-sub" id="menu-saved-sub">Bölüm 1 • 0 Puan</span>
+      </button>
+
+      <button class="menu-btn settings-btn" id="menu-settings-btn">⚙️ AYARLAR</button>
+    </div>
+  </div>
+
+  <!-- AYARLAR MODALI -->
+  <div id="settings-modal" class="hidden">
+    <div class="settings-card">
+      <h3 id="settings-title">⚙️ AYARLAR</h3>
+      <div class="settings-label" id="settings-lang-lbl">DİL SEÇİMİ (4 DİL)</div>
+      <div class="lang-grid">
+        <button class="lang-option-btn" data-lang="tr">🇹🇷 Türkçe</button>
+        <button class="lang-option-btn" data-lang="en">🇬🇧 English</button>
+        <button class="lang-option-btn" data-lang="es">🇪🇸 Español</button>
+        <button class="lang-option-btn" data-lang="de">🇩🇪 Deutsch</button>
+      </div>
+      <div class="settings-label" id="settings-sound-lbl">SES EFEKTLERİ</div>
+      <button class="sound-toggle-row" id="settings-sound-btn">🔊 Ses: Açık</button>
+      <button class="modal-btn" id="settings-close-btn">TAMAM ✔</button>
+    </div>
+  </div>
+
   <div id="top-hud">
     <div class="hud-left">
+      <button class="icon-btn" id="btn-home" title="Ana Menü">🏠</button>
       <button class="icon-btn" id="btn-map" title="Patika Yolu">🗺️</button>
       <button class="icon-btn" id="btn-restart" title="Yenile">🔄</button>
       <button class="icon-btn" id="btn-sound" title="Ses">🔊</button>
@@ -486,9 +730,10 @@
     <button id="launch-btn">BASILI TUT VE FIRLAT 🚀</button>
   </div>
 
-  <div id="path-modal">
+  <div id="path-modal" class="hidden">
     <div class="path-header">
-      <div>
+      <button class="icon-btn" id="path-home-btn" title="Ana Menü">🏠</button>
+      <div style="flex:1">
         <div class="path-title" id="path-header-title">🦌 YAVRU PUDU - PATİKA YOLCULUĞU</div>
         <div class="path-sub" id="path-header-sub">TNT'ye dikkat! Patlarsa 1 can gider, kalan can sonraki bölüme devreder.</div>
       </div>
@@ -533,11 +778,226 @@
   const finaleCanvas = document.getElementById('finale-canvas');
   const fctx = finaleCanvas.getContext('2d');
 
-  // Seviyeye göre maksimum can:
-  // 1-20: 5 can
-  // 21-49: 10 can
-  // 50-100: 15 can
-  // 101+: her 5 seviyede +1 can (105 -> 16, 110 -> 17...)
+  const LANGS = ['tr', 'en', 'es', 'de'];
+  const I18N = {
+    tr: {
+      flag: '🇹🇷',
+      title: 'YAVRU PUDU',
+      subtitle: 'Patika Yolculuğu • 1000 Bölüm',
+      newGame: 'YENİ OYUN',
+      newGameSub: "Bölüm 1'den Sıfırdan Başla",
+      savedGame: 'KAYITLI OYUN',
+      noSaveSub: 'Henüz kayıtlı oyun yok',
+      savedSub: (lvl, sc) => `Bölüm ${lvl} • ${sc} Puan`,
+      settings: '⚙️ AYARLAR',
+      settingsTitle: '⚙️ AYARLAR',
+      langSelect: 'DİL SEÇİMİ (4 DİL)',
+      soundLabel: 'SES EFEKTLERİ',
+      soundOn: '🔊 Ses: Açık',
+      soundOff: '🔇 Ses: Kapalı',
+      done: 'TAMAM ✔',
+      levelHud: (lvl, max) => `BÖLÜM ${lvl} / ${max}`,
+      scoreLabel: 'PUAN:',
+      power: (p) => `GÜÇ: %${p}`,
+      angle: (a) => `AÇI: ${a}° (Ekranda Sürükle)`,
+      launch: 'BASILI TUT VE FIRLAT 🚀',
+      pathTitle: '🦌 YAVRU PUDU - PATİKA YOLCULUĞU',
+      pathSub: (l, m) => `Can: ${l} / ${m} ❤️ — 21+ Blm: 10 | 50-100 Blm: 15 | 100+ her 5'te +1`,
+      pathContinue: (lvl, max) => `PATİKADA İLERLE (BÖLÜM ${lvl} / ${max}) ▶`,
+      demo12: '🏰 12. Blm Uzun',
+      demo22: '⚔️ 22. Blm 10 Can',
+      demo55: '⛓️ 55. Blm 15 Can',
+      adRewarded: (m) => `🎬 Ödül Alındı: ${m} Can Dolduruldu!`,
+      adLoading: '⏳ Reklam hazırlanıyor, birkaç saniye sonra tekrar bas!',
+      longRange: (lvl) => `🎯 BÖLÜM ${lvl}: Uzak mesafe atışı! TNT'nin üzerinden aşır!`,
+      wreckingBall: (lvl) => `⛓️ BÖLÜM ${lvl}: İpini vur, dev gülle düşüp tekte yerle bir etsin!`,
+      tntFloating: '-1 ❤️ TNT PATLADI!',
+      tntToast: (l, m) => `💥 TNT patladı! 1 can düştü (Kalan: ${l}/${m}). Tekrar dene!`,
+      lastPiece: '✨ Son 1 parça da temizlendi! Bölüm geçildi!',
+      watchAdLives: (m) => `🎬 REKLAM İZLE (+${m} CAN DOLDUR)`,
+      outOfLivesTitle: (m) => `CANLAR TÜKENDİ! (0 / ${m} ❤️)`,
+      outOfLivesDesc: (lvl, m) => `Bölüm ${lvl} mücadelesine kaldığın yerden devam etmek için reklam izleyip ${m} canını hemen doldur!`,
+      totalScore: (sc) => `TOPLAM PUAN: ${sc}`,
+      restartLvl1: '1. BÖLÜMDEN YENİDEN BAŞLA (5 CAN)',
+      smashBlocks: (cnt) => `🧱 Kalan ${cnt} engeli de yık! (Son 1 parça kalınca geçer)`,
+      capTitle: (c) => `TEBRİKLER! CAN HAKKIN ${c} OLDU!`,
+      capDesc: (c, lvl, max) => `Harika ilerledin! Bölüm ${lvl} / ${max} için canların ${c} / ${c} oldu.`,
+      lvlClearedTitle: (lvl) => `BÖLÜM ${lvl} TAMAMLANDI! 🎉`,
+      lvlClearedDesc: (l, m, lvl, max) => `Kalan Canın: ${l} / ${m} ❤️ — Bölüm ${lvl} / ${max} taşına bu haklarınla devam ediyorsun!`,
+      walkTrail: 'PATİKA YOLUNDA İLERLE 🦌',
+      livesFull: (m) => `❤️ Canların zaten dolu (${m} / ${m})!`,
+      finaleTitle: '1000. BÖLÜM — BÜYÜK KAVUŞMA!',
+      finaleSub: 'Yavru Pudu ailesini buldu ve birlikte yola koyuldular...',
+      finaleEnd: '— SON —',
+      finaleEndSub: '1000 Bölüm Tamamlandı! Yavru Pudu Ailesine Kavuştu ❤️',
+      finaleScore: (sc) => `FİNAL PUANI: ${sc}`,
+      finaleReplay: 'YENİ YOLCULUĞA BAŞLA (BÖLÜM 1) 🦌'
+    },
+    en: {
+      flag: '🇬🇧',
+      title: 'BABY PUDU',
+      subtitle: 'Trail Journey • 1000 Levels',
+      newGame: 'NEW GAME',
+      newGameSub: 'Start Fresh from Level 1',
+      savedGame: 'SAVED GAME',
+      noSaveSub: 'No saved game yet',
+      savedSub: (lvl, sc) => `Level ${lvl} • ${sc} Pts`,
+      settings: '⚙️ SETTINGS',
+      settingsTitle: '⚙️ SETTINGS',
+      langSelect: 'LANGUAGE (4 LANGUAGES)',
+      soundLabel: 'SOUND EFFECTS',
+      soundOn: '🔊 Sound: On',
+      soundOff: '🔇 Sound: Off',
+      done: 'DONE ✔',
+      levelHud: (lvl, max) => `LEVEL ${lvl} / ${max}`,
+      scoreLabel: 'SCORE:',
+      power: (p) => `POWER: ${p}%`,
+      angle: (a) => `ANGLE: ${a}° (Drag Screen)`,
+      launch: 'HOLD & LAUNCH 🚀',
+      pathTitle: '🦌 BABY PUDU - TRAIL JOURNEY',
+      pathSub: (l, m) => `Lives: ${l} / ${m} ❤️ — Lvl 21+: 10 | Lvl 50-100: 15 | 100+ +1/5`,
+      pathContinue: (lvl, max) => `CONTINUE ON TRAIL (LEVEL ${lvl} / ${max}) ▶`,
+      demo12: '🏰 Lvl 12 Long',
+      demo22: '⚔️ Lvl 22 10 Lives',
+      demo55: '⛓️ Lvl 55 15 Lives',
+      adRewarded: (m) => `🎬 Reward Earned: ${m} Lives Refilled!`,
+      adLoading: '⏳ Ad loading, tap again in a few seconds!',
+      longRange: (lvl) => `🎯 LEVEL ${lvl}: Long-range shot! Arc over the TNT!`,
+      wreckingBall: (lvl) => `⛓️ LEVEL ${lvl}: Shoot the rope to smash the fortress!`,
+      tntFloating: '-1 ❤️ TNT BLAST!',
+      tntToast: (l, m) => `💥 TNT exploded! Lost 1 life (Left: ${l}/${m}). Try again!`,
+      lastPiece: '✨ Last 1 piece cleared! Level complete!',
+      watchAdLives: (m) => `🎬 WATCH AD (+${m} LIVES)`,
+      outOfLivesTitle: (m) => `OUT OF LIVES! (0 / ${m} ❤️)`,
+      outOfLivesDesc: (lvl, m) => `Watch a short ad to refill ${m} lives and continue Level ${lvl} right where you left off!`,
+      totalScore: (sc) => `TOTAL SCORE: ${sc}`,
+      restartLvl1: 'RESTART FROM LEVEL 1 (5 LIVES)',
+      smashBlocks: (cnt) => `🧱 Smash remaining ${cnt} blocks!`,
+      capTitle: (c) => `CONGRATULATIONS! LIVES INCREASED TO ${c}!`,
+      capDesc: (c, lvl, max) => `Congratulations! Your lives are now ${c} / ${c} for Level ${lvl} / ${max}.`,
+      lvlClearedTitle: (lvl) => `LEVEL ${lvl} CLEARED! 🎉`,
+      lvlClearedDesc: (l, m, lvl, max) => `Remaining Lives: ${l} / ${m} ❤️ — Continuing to Level ${lvl} / ${max}!`,
+      walkTrail: 'WALK THE TRAIL 🦌',
+      livesFull: (m) => `❤️ Lives are already full (${m} / ${m})!`,
+      finaleTitle: 'LEVEL 1000 — GREAT REUNION!',
+      finaleSub: 'Baby Pudu found its family and set off together...',
+      finaleEnd: '— THE END —',
+      finaleEndSub: '1000 Levels Completed! Baby Pudu Reunited ❤️',
+      finaleScore: (sc) => `FINAL SCORE: ${sc}`,
+      finaleReplay: 'START NEW JOURNEY (LEVEL 1) 🦌'
+    },
+    es: {
+      flag: '🇪🇸',
+      title: 'BEBÉ PUDÚ',
+      subtitle: 'Viaje por el Sendero • 1000 Niveles',
+      newGame: 'NUEVO JUEGO',
+      newGameSub: 'Empezar desde el Nivel 1',
+      savedGame: 'PARTIDA GUARDADA',
+      noSaveSub: 'Aún no hay partida guardada',
+      savedSub: (lvl, sc) => `Nivel ${lvl} • ${sc} Ptos`,
+      settings: '⚙️ AJUSTES',
+      settingsTitle: '⚙️ AJUSTES',
+      langSelect: 'IDIOMA (4 IDIOMAS)',
+      soundLabel: 'EFECTOS DE SONIDO',
+      soundOn: '🔊 Sonido: Activado',
+      soundOff: '🔇 Sonido: Apagado',
+      done: 'LISTO ✔',
+      levelHud: (lvl, max) => `NIVEL ${lvl} / ${max}`,
+      scoreLabel: 'PUNTOS:',
+      power: (p) => `FUERZA: ${p}%`,
+      angle: (a) => `ÁNGULO: ${a}° (Desliza)`,
+      launch: 'MANTÉN Y LANZA 🚀',
+      pathTitle: '🦌 BEBÉ PUDÚ - VIAJE POR EL SENDERO',
+      pathSub: (l, m) => `Vidas: ${l} / ${m} ❤️ — Nvl 21+: 10 | Nvl 50-100: 15 | 100+ +1/5`,
+      pathContinue: (lvl, max) => `SEGUIR SENDERO (NIVEL ${lvl} / ${max}) ▶`,
+      demo12: '🏰 Nvl 12 Largo',
+      demo22: '⚔️ Nvl 22 10 Vidas',
+      demo55: '⛓️ Nvl 55 15 Vidas',
+      adRewarded: (m) => `🎬 Recompensa: ¡${m} Vidas Rellenadas!`,
+      adLoading: '⏳ Cargando anuncio, ¡pulsa de nuevo en unos segundos!',
+      longRange: (lvl) => `🎯 NIVEL ${lvl}: ¡Tiro lejano! ¡Pasa por encima del TNT!`,
+      wreckingBall: (lvl) => `⛓️ NIVEL ${lvl}: ¡Corta la cuerda para derribar la torre!`,
+      tntFloating: '-1 ❤️ ¡EXPLOSIÓN TNT!',
+      tntToast: (l, m) => `💥 ¡Explotó el TNT! -1 vida (Quedan: ${l}/${m}). ¡Inténtalo de nuevo!`,
+      lastPiece: '✨ ¡Última pieza limpia! ¡Nivel superado!',
+      watchAdLives: (m) => `🎬 VER ANUNCIO (+${m} VIDAS)`,
+      outOfLivesTitle: (m) => `¡SIN VIDAS! (0 / ${m} ❤️)`,
+      outOfLivesDesc: (lvl, m) => `¡Mira un anuncio corto para recargar ${m} vidas y seguir en el Nivel ${lvl}!`,
+      totalScore: (sc) => `PUNTOS TOTALES: ${sc}`,
+      restartLvl1: 'REINICIAR DESDE NIVEL 1 (5 VIDAS)',
+      smashBlocks: (cnt) => `🧱 ¡Destruye los ${cnt} bloques restantes!`,
+      capTitle: (c) => `¡FELICIDADES! ¡VIDAS AUMENTADAS A ${c}!`,
+      capDesc: (c, lvl, max) => `¡Genial! Ahora tienes ${c} / ${c} vidas para el Nivel ${lvl} / ${max}.`,
+      lvlClearedTitle: (lvl) => `¡NIVEL ${lvl} COMPLETADO! 🎉`,
+      lvlClearedDesc: (l, m, lvl, max) => `Vidas restantes: ${l} / ${m} ❤️ — ¡Avanzando al Nivel ${lvl} / ${max}!`,
+      walkTrail: 'AVANZAR EN EL SENDERO 🦌',
+      livesFull: (m) => `❤️ ¡Tus vidas ya están llenas (${m} / ${m})!`,
+      finaleTitle: 'NIVEL 1000 — ¡GRAN REENCUENTRO!',
+      finaleSub: 'El Bebé Pudú encontró a su familia y partieron juntos...',
+      finaleEnd: '— FIN —',
+      finaleEndSub: '¡1000 Niveles Completados! Bebé Pudú Reunido ❤️',
+      finaleScore: (sc) => `PUNTUACIÓN FINAL: ${sc}`,
+      finaleReplay: 'NUEVO VIAJE (NIVEL 1) 🦌'
+    },
+    de: {
+      flag: '🇩🇪',
+      title: 'BABY PUDU',
+      subtitle: 'Pfad-Reise • 1000 Level',
+      newGame: 'NEUES SPIEL',
+      newGameSub: 'Neu starten ab Level 1',
+      savedGame: 'GESPEICHERTES SPIEL',
+      noSaveSub: 'Noch kein Spielstand',
+      savedSub: (lvl, sc) => `Level ${lvl} • ${sc} Pkt`,
+      settings: '⚙️ EINSTELLUNGEN',
+      settingsTitle: '⚙️ EINSTELLUNGEN',
+      langSelect: 'SPRACHE (4 SPRACHEN)',
+      soundLabel: 'SOUNDEFFEKTE',
+      soundOn: '🔊 Ton: Ein',
+      soundOff: '🔇 Ton: Aus',
+      done: 'FERTIG ✔',
+      levelHud: (lvl, max) => `LEVEL ${lvl} / ${max}`,
+      scoreLabel: 'PUNKTE:',
+      power: (p) => `KRAFT: ${p}%`,
+      angle: (a) => `WINKEL: ${a}° (Ziehen)`,
+      launch: 'HALTEN & ABSCHIESSEN 🚀',
+      pathTitle: '🦌 BABY PUDU - PFAD-REISE',
+      pathSub: (l, m) => `Leben: ${l} / ${m} ❤️ — Lvl 21+: 10 | Lvl 50-100: 15 | 100+ +1/5`,
+      pathContinue: (lvl, max) => `AUF DEM PFAD WEITER (LEVEL ${lvl} / ${max}) ▶`,
+      demo12: '🏰 Lvl 12 Weit',
+      demo22: '⚔️ Lvl 22 10 Leben',
+      demo55: '⛓️ Lvl 55 15 Leben',
+      adRewarded: (m) => `🎬 Belohnung: ${m} Leben aufgefüllt!`,
+      adLoading: '⏳ Werbung lädt, bitte gleich nochmal tippen!',
+      longRange: (lvl) => `🎯 LEVEL ${lvl}: Weitschuss! Über das TNT zielen!`,
+      wreckingBall: (lvl) => `⛓️ LEVEL ${lvl}: Triff das Seil, um die Festung zu zerschlagen!`,
+      tntFloating: '-1 ❤️ TNT-EXPLOSION!',
+      tntToast: (l, m) => `💥 TNT explodiert! 1 Leben verloren (Übrig: ${l}/${m}). Nochmal!`,
+      lastPiece: '✨ Letztes Teil zerstört! Level geschafft!',
+      watchAdLives: (m) => `🎬 WERBUNG ANSEHEN (+${m} LEBEN)`,
+      outOfLivesTitle: (m) => `KEINE LEBEN MEHR! (0 / ${m} ❤️)`,
+      outOfLivesDesc: (lvl, m) => `Sieh dir eine kurze Werbung an, um ${m} Leben aufzufüllen und Level ${lvl} fortzusetzen!`,
+      totalScore: (sc) => `GESAMTPUNKTE: ${sc}`,
+      restartLvl1: 'AB LEVEL 1 NEU STARTEN (5 LEBEN)',
+      smashBlocks: (cnt) => `🧱 Zerstöre die restlichen ${cnt} Blöcke!`,
+      capTitle: (c) => `GLÜCKWUNSCH! LEBEN AUF ${c} ERHÖHT!`,
+      capDesc: (c, lvl, max) => `Stark! Deine Leben sind jetzt ${c} / ${c} für Level ${lvl} / ${max}.`,
+      lvlClearedTitle: (lvl) => `LEVEL ${lvl} GESCHAFFT! 🎉`,
+      lvlClearedDesc: (l, m, lvl, max) => `Verbleibende Leben: ${l} / ${m} ❤️ — Weiter zu Level ${lvl} / ${max}!`,
+      walkTrail: 'PFAD WEITERGEHEN 🦌',
+      livesFull: (m) => `❤️ Leben sind bereits voll (${m} / ${m})!`,
+      finaleTitle: 'LEVEL 1000 — GROSSES WIEDERSEHEN!',
+      finaleSub: 'Baby Pudu hat seine Familie gefunden und sie ziehen gemeinsam los...',
+      finaleEnd: '— ENDE —',
+      finaleEndSub: '1000 Level abgeschlossen! Baby Pudu vereint ❤️',
+      finaleScore: (sc) => `ENDSCORE: ${sc}`,
+      finaleReplay: 'NEUE REISE STARTEN (LEVEL 1) 🦌'
+    }
+  };
+
+  function t() {
+    return I18N[lang] || I18N.tr;
+  }
+
   function getMaxLivesForLevel(lvl) {
     if (lvl <= 20) return 5;
     if (lvl <= 49) return 10;
@@ -545,8 +1005,11 @@
     return 15 + Math.floor((lvl - 100) / 5);
   }
 
-  let lang = 'tr';
-  let soundOn = true;
+  const savedLang = localStorage.getItem('pudu_lang');
+  let lang = LANGS.includes(savedLang) ? savedLang : 'tr';
+  let soundOn = localStorage.getItem('pudu_sound') !== '0';
+
+  const hasSavedProgress = localStorage.getItem('pudu_level') !== null || localStorage.getItem('pudu_score') !== null;
   let level = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('pudu_level') || '1', 10)));
   let score = parseInt(localStorage.getItem('pudu_score') || '0', 10);
   let maxLives = getMaxLivesForLevel(level);
@@ -647,11 +1110,74 @@
     localStorage.setItem('pudu_score', String(score));
     localStorage.setItem('pudu_level', String(level));
     localStorage.setItem('pudu_lives', String(lives));
+    updateMenuUI();
     try {
       if (window.AndroidScore && typeof window.AndroidScore.setScore === 'function') {
         window.AndroidScore.setScore(score);
       }
     } catch (e) {}
+  }
+
+  function applyLanguage(newLang) {
+    if (LANGS.includes(newLang)) {
+      lang = newLang;
+      localStorage.setItem('pudu_lang', lang);
+    }
+    const tr = t();
+    document.documentElement.lang = lang;
+    document.getElementById('btn-lang').textContent = tr.flag;
+
+    document.querySelectorAll('.lang-chip, .lang-option-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.lang === lang);
+    });
+
+    updateMenuUI();
+    updateSettingsUI();
+    updateHUD();
+
+    document.getElementById('path-header-title').textContent = tr.pathTitle;
+    document.getElementById('path-header-sub').textContent = tr.pathSub(lives, maxLives);
+    document.getElementById('path-continue-btn').textContent = tr.pathContinue(level, MAX_LEVEL);
+    document.getElementById('demo-lvl12-btn').textContent = tr.demo12;
+    document.getElementById('demo-lvl22-btn').textContent = tr.demo22;
+    document.getElementById('demo-lvl55-btn').textContent = tr.demo55;
+    document.getElementById('finale-replay-btn').textContent = tr.finaleReplay;
+  }
+
+  function updateMenuUI() {
+    const tr = t();
+    document.getElementById('menu-game-title').textContent = tr.title;
+    document.getElementById('menu-game-sub').textContent = tr.subtitle;
+    document.getElementById('menu-new-label').textContent = tr.newGame;
+    document.getElementById('menu-new-sub').textContent = tr.newGameSub;
+    document.getElementById('menu-saved-label').textContent = tr.savedGame;
+    document.getElementById('menu-settings-btn').textContent = tr.settings;
+
+    const savedAvailable = localStorage.getItem('pudu_level') !== null || score > 0 || level > 1;
+    const savedBtn = document.getElementById('menu-saved-btn');
+    savedBtn.classList.toggle('disabled', !savedAvailable);
+    document.getElementById('menu-saved-sub').textContent = savedAvailable
+      ? tr.savedSub(level, score)
+      : tr.noSaveSub;
+  }
+
+  function updateSettingsUI() {
+    const tr = t();
+    document.getElementById('settings-title').textContent = tr.settingsTitle;
+    document.getElementById('settings-lang-lbl').textContent = tr.langSelect;
+    document.getElementById('settings-sound-lbl').textContent = tr.soundLabel;
+    document.getElementById('settings-sound-btn').textContent = soundOn ? tr.soundOn : tr.soundOff;
+    document.getElementById('settings-close-btn').textContent = tr.done;
+    document.getElementById('btn-sound').textContent = soundOn ? '🔊' : '🔇';
+  }
+
+  function openMainMenu() {
+    charging = false;
+    draggingAim = false;
+    updateMenuUI();
+    document.getElementById('path-modal').classList.add('hidden');
+    document.getElementById('result-modal').classList.add('hidden');
+    document.getElementById('main-menu-modal').classList.remove('hidden');
   }
 
   function requestRewardedAd() {
@@ -674,13 +1200,11 @@
     syncState();
     updateHUD();
     resetPudu();
-    showToast(lang === 'tr'
-      ? `🎬 Ödül Alındı: ${maxLives} Can Dolduruldu!`
-      : `🎬 Reward Earned: ${maxLives} Lives Refilled!`);
+    showToast(t().adRewarded(maxLives));
   };
 
   window.onAdRewardLoading = function() {
-    showToast(lang === 'tr' ? '⏳ Reklam hazırlanıyor, birkaç saniye sonra tekrar bas!' : '⏳ Ad loading, tap again in a few seconds!');
+    showToast(t().adLoading);
   };
 
   function addPoints(pts, x, y, color = '#fde047') {
@@ -851,9 +1375,7 @@
       addBlock(baseStartX - 46, groundY - 34, 34, 34, 'tnt');
       fortressRight = baseStartX + colW;
       if (isLongRangeTen) {
-        showToast(lang === 'tr'
-          ? `🎯 BÖLÜM ${lvl}: Uzak mesafe atışı! TNT'nin üzerinden aşır!`
-          : `🎯 LEVEL ${lvl}: Long-range shot! Arc over the TNT!`);
+        showToast(t().longRange(lvl));
       }
     } else if (lvl < 30) {
       const rowFloors = [3, lvl >= 25 ? 4 : 3];
@@ -948,9 +1470,7 @@
       blastRadius: Math.max(270, (rightX - leftX) * 0.9 + 150)
     };
 
-    showToast(lang === 'tr'
-      ? `⛓️ BÖLÜM ${lvl}: İpini vur, dev gülle düşüp tekte yerle bir etsin!`
-      : `⛓️ LEVEL ${lvl}: Shoot the rope to smash the fortress!`);
+    showToast(t().wreckingBall(lvl));
   }
 
   function triggerWreckingDemolition(wb) {
@@ -994,21 +1514,22 @@
   }
 
   function updateAimDisplay() {
+    const tr = t();
     document.getElementById('power-bar-fill').style.width = `${Math.round(aimPower)}%`;
-    document.getElementById('lbl-power').textContent = (lang === 'tr' ? `GÜÇ: %${Math.round(aimPower)}` : `POWER: ${Math.round(aimPower)}%`);
-    const dirHint = lang === 'tr' ? ' (Ekranda Sürükle)' : ' (Drag Screen)';
-    document.getElementById('lbl-angle').textContent = (lang === 'tr' ? `AÇI: ${Math.round(aimAngle)}°${dirHint}` : `ANGLE: ${Math.round(aimAngle)}°${dirHint}`);
+    document.getElementById('lbl-power').textContent = tr.power(Math.round(aimPower));
+    document.getElementById('lbl-angle').textContent = tr.angle(Math.round(aimAngle));
   }
 
   function updateHUD() {
+    const tr = t();
     maxLives = getMaxLivesForLevel(level);
     const livesLabel = lives < maxLives ? `${lives} / ${maxLives} +` : `${lives} / ${maxLives}`;
     document.getElementById('hud-lives').textContent = livesLabel;
-    document.getElementById('hud-level').textContent = lang === 'tr' ? `BÖLÜM ${level} / ${MAX_LEVEL}` : `LEVEL ${level} / ${MAX_LEVEL}`;
-    document.getElementById('hud-score-label').textContent = lang === 'tr' ? 'PUAN:' : 'SCORE:';
+    document.getElementById('hud-level').textContent = tr.levelHud(level, MAX_LEVEL);
+    document.getElementById('hud-score-label').textContent = tr.scoreLabel;
     document.getElementById('hud-score').textContent = score;
     updateAimDisplay();
-    document.getElementById('launch-btn').textContent = lang === 'tr' ? 'BASILI TUT VE FIRLAT 🚀' : 'HOLD & LAUNCH 🚀';
+    document.getElementById('launch-btn').textContent = tr.launch;
   }
 
   function updatePowerupUI() {
@@ -1089,6 +1610,7 @@
   function startCharge(e) {
     e.preventDefault();
     unlockAudio();
+    if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
     if (lives <= 0) {
       showOutOfLivesModal();
       return;
@@ -1122,12 +1644,13 @@
 
   canvas.addEventListener('touchstart', (e) => {
     unlockAudio();
+    if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
     if (pudu.flying || lives <= 0 || levelCleared) return;
-    const t = e.touches[0];
-    if (t.clientY > 105 && t.clientY < H - 125) {
+    const tTouch = e.touches[0];
+    if (tTouch.clientY > 105 && tTouch.clientY < H - 125) {
       draggingAim = true;
       previewPanTimer = 0;
-      updateDirectAim(t.clientX, t.clientY);
+      updateDirectAim(tTouch.clientX, tTouch.clientY);
     }
   }, { passive: true });
   canvas.addEventListener('touchmove', (e) => {
@@ -1137,6 +1660,7 @@
 
   canvas.addEventListener('mousedown', (e) => {
     unlockAudio();
+    if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
     if (pudu.flying || lives <= 0 || levelCleared) return;
     if (e.clientY > 105 && e.clientY < H - 125) {
       draggingAim = true;
@@ -1198,7 +1722,7 @@
       pudu.vy = -4.6;
 
       floatingTexts.push({
-        text: lang === 'tr' ? '-1 ❤️ TNT PATLADI!' : '-1 ❤️ TNT BLAST!',
+        text: t().tntFloating,
         x: cx,
         y: cy - 34,
         vy: -0.9,
@@ -1206,9 +1730,7 @@
         color: '#ef4444'
       });
 
-      showToast(lang === 'tr'
-        ? `💥 TNT patladı! 1 can düştü (Kalan: ${lives}/${maxLives}). Tekrar dene!`
-        : `💥 TNT exploded! Lost 1 life (Left: ${lives}/${maxLives}). Try again!`);
+      showToast(t().tntToast(lives, maxLives));
 
       clearTimeout(roundEndTimeout);
       roundEndTimeout = setTimeout(() => {
@@ -1240,12 +1762,12 @@
     }
   }
 
-  function damageTarget(t, dmg) {
-    if (t.hp <= 0) return;
-    t.hp -= dmg;
-    if (t.hp <= 0) {
-      addPoints(500, t.x, t.y - 12, '#4ade80');
-      spawnBurst(t.x, t.y, '#22c55e', 18);
+  function damageTarget(tObj, dmg) {
+    if (tObj.hp <= 0) return;
+    tObj.hp -= dmg;
+    if (tObj.hp <= 0) {
+      addPoints(500, tObj.x, tObj.y - 12, '#4ade80');
+      spawnBurst(tObj.x, tObj.y, '#22c55e', 18);
       playTone(640, 'sine', 0.2, 0.16);
     }
   }
@@ -1263,11 +1785,13 @@
     const dy = y2 - y1;
     const lenSq = dx * dx + dy * dy;
     if (lenSq === 0) return false;
-    let t = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / lenSq));
-    return Math.hypot(cx - (x1 + t * dx), cy - (y1 + t * dy)) <= cr;
+    let tVal = Math.max(0, Math.min(1, ((cx - x1) * dx + (cy - y1) * dy) / lenSq));
+    return Math.hypot(cx - (x1 + tVal * dx), cy - (y1 + tVal * dy)) <= cr;
   }
 
   function update() {
+    if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
+
     pudu.animTime += 0.1;
     if (screenShake > 0) screenShake *= 0.85;
 
@@ -1367,9 +1891,9 @@
       });
 
       if (!pudu.hitTntThisShot) {
-        targets.forEach(t => {
-          if (t.hp > 0 && Math.hypot(pudu.x - t.x, pudu.y - t.y) <= pudu.r + t.r) {
-            damageTarget(t, 999);
+        targets.forEach(tObj => {
+          if (tObj.hp > 0 && Math.hypot(pudu.x - tObj.x, pudu.y - tObj.y) <= pudu.r + tObj.r) {
+            damageTarget(tObj, 999);
             pudu.vx *= 0.88;
           }
         });
@@ -1410,21 +1934,21 @@
       });
     });
 
-    targets.forEach(t => {
-      if (t.hp <= 0) return;
-      t.vy += 0.28;
-      t.y += t.vy;
-      if (t.y + t.r >= groundY) { t.y = groundY - t.r; t.vy = 0; }
+    targets.forEach(tObj => {
+      if (tObj.hp <= 0) return;
+      tObj.vy += 0.28;
+      tObj.y += tObj.vy;
+      if (tObj.y + tObj.r >= groundY) { tObj.y = groundY - tObj.r; tObj.vy = 0; }
       blocks.forEach(b => {
-        if (b.hp > 0 && b.type !== 'tnt' && circleRectCollide(t.x, t.y, t.r, b.x, b.y, b.w, b.h)) {
-          if (b.vy > 2.2) damageTarget(t, b.vy * 16);
-          else if (t.y < b.y && t.vy >= 0) { t.y = b.y - t.r; t.vy = 0; }
+        if (b.hp > 0 && b.type !== 'tnt' && circleRectCollide(tObj.x, tObj.y, tObj.r, b.x, b.y, b.w, b.h)) {
+          if (b.vy > 2.2) damageTarget(tObj, b.vy * 16);
+          else if (tObj.y < b.y && tObj.vy >= 0) { tObj.y = b.y - tObj.r; tObj.vy = 0; }
         }
       });
     });
 
     blocks = blocks.filter(b => b.hp > 0);
-    targets = targets.filter(t => t.hp > 0);
+    targets = targets.filter(tObj => tObj.hp > 0);
 
     const remainingObstacles = blocks.filter(b => b.type !== 'tnt');
 
@@ -1432,7 +1956,7 @@
       if (remainingObstacles.length === 1) {
         damageBlock(remainingObstacles[0], 9999);
         blocks = blocks.filter(b => b.hp > 0);
-        showToast(lang === 'tr' ? '✨ Son 1 parça da temizlendi! Bölüm geçildi!' : '✨ Last 1 piece cleared! Level complete!');
+        showToast(t().lastPiece);
       }
       if (!pudu.flying && !blocksMoving && !victoryScheduled) {
         levelCleared = true;
@@ -1460,6 +1984,7 @@
   function showOutOfLivesModal() {
     if (levelFailed) return;
     levelFailed = true;
+    const tr = t();
     const badge = document.getElementById('res-star-heart');
     badge.classList.remove('visible');
 
@@ -1467,21 +1992,15 @@
     const mainBtn = document.getElementById('res-btn');
 
     adBtn.classList.remove('hidden');
-    adBtn.textContent = lang === 'tr'
-      ? `🎬 REKLAM İZLE (+${maxLives} CAN DOLDUR)`
-      : `🎬 WATCH AD (+${maxLives} LIVES)`;
+    adBtn.textContent = tr.watchAdLives(maxLives);
     adBtn.onclick = requestRewardedAd;
 
-    document.getElementById('res-title').textContent = lang === 'tr'
-      ? `CANLAR TÜKENDİ! (0 / ${maxLives} ❤️)`
-      : `OUT OF LIVES! (0 / ${maxLives} ❤️)`;
-    document.getElementById('res-desc').textContent = lang === 'tr'
-      ? `Bölüm ${level} mücadelesine kaldığın yerden devam etmek için reklam izleyip ${maxLives} canını hemen doldur!`
-      : `Watch a short ad to refill ${maxLives} lives and continue Level ${level} right where you left off!`;
-    document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
+    document.getElementById('res-title').textContent = tr.outOfLivesTitle(maxLives);
+    document.getElementById('res-desc').textContent = tr.outOfLivesDesc(level, maxLives);
+    document.getElementById('res-score').textContent = tr.totalScore(score);
 
     mainBtn.classList.add('muted-secondary');
-    mainBtn.textContent = lang === 'tr' ? '1. BÖLÜMDEN YENİDEN BAŞLA (5 CAN)' : 'RESTART FROM LEVEL 1 (5 LIVES)';
+    mainBtn.textContent = tr.restartLvl1;
     mainBtn.onclick = () => {
       adBtn.classList.add('hidden');
       mainBtn.classList.remove('muted-secondary');
@@ -1516,9 +2035,7 @@
     });
 
     if (targets.length === 0 && remainingObstacles.length > 1 && lives > 0) {
-      showToast(lang === 'tr'
-        ? `🧱 Kalan ${remainingObstacles.length} engeli de yık! (Son 1 parça kalınca geçer)`
-        : `🧱 Smash remaining ${remainingObstacles.length} blocks!`);
+      showToast(t().smashBlocks(remainingObstacles.length));
     }
 
     if (lives > 0) {
@@ -1529,6 +2046,7 @@
   }
 
   function openLevelComplete() {
+    const tr = t();
     const completedLvl = level;
     const adBtn = document.getElementById('res-ad-btn');
     const mainBtn = document.getElementById('res-btn');
@@ -1571,21 +2089,16 @@
     if (capIncreased) {
       badge.classList.add('visible');
       badgeText.textContent = `${oldCap} ❤️  ➔  ${newCap} ❤️`;
-      document.getElementById('res-title').textContent = `CONGRATULATIONS! LIVES INCREASED TO ${newCap}!`;
-      document.getElementById('res-desc').textContent =
-        `Congratulations! Your lives are now ${newCap} / ${newCap} for Level ${nextLvl} / ${MAX_LEVEL}.`;
+      document.getElementById('res-title').textContent = tr.capTitle(newCap);
+      document.getElementById('res-desc').textContent = tr.capDesc(newCap, nextLvl, MAX_LEVEL);
     } else {
       badge.classList.remove('visible');
-      document.getElementById('res-title').textContent = lang === 'tr'
-        ? `BÖLÜM ${completedLvl} TAMAMLANDI! 🎉`
-        : `LEVEL ${completedLvl} CLEARED! 🎉`;
-      document.getElementById('res-desc').textContent = lang === 'tr'
-        ? `Kalan Canın: ${lives} / ${maxLives} ❤️ — Bölüm ${nextLvl} / ${MAX_LEVEL} taşına bu haklarınla devam ediyorsun!`
-        : `Remaining Lives: ${lives} / ${maxLives} ❤️ — Continuing to Level ${nextLvl} / ${MAX_LEVEL}!`;
+      document.getElementById('res-title').textContent = tr.lvlClearedTitle(completedLvl);
+      document.getElementById('res-desc').textContent = tr.lvlClearedDesc(lives, maxLives, nextLvl, MAX_LEVEL);
     }
 
-    document.getElementById('res-score').textContent = (lang === 'tr' ? `TOPLAM PUAN: ${score}` : `TOTAL SCORE: ${score}`);
-    mainBtn.textContent = lang === 'tr' ? 'PATİKA YOLUNDA İLERLE 🦌' : 'WALK THE TRAIL 🦌';
+    document.getElementById('res-score').textContent = tr.totalScore(score);
+    mainBtn.textContent = tr.walkTrail;
     mainBtn.onclick = () => {
       badge.classList.remove('visible');
       document.getElementById('result-modal').classList.add('hidden');
@@ -1716,17 +2229,14 @@
   }
 
   function openPathMap(fromLvl, toLvl) {
+    const tr = t();
     pathFromLevel = fromLvl;
     pathToLevel = toLvl;
     pathAnimProgress = (fromLvl === toLvl) ? 1 : 0;
 
-    document.getElementById('path-header-title').textContent = lang === 'tr' ? '🦌 YAVRU PUDU - PATİKA YOLCULUĞU' : '🦌 BABY PUDU - TRAIL JOURNEY';
-    document.getElementById('path-header-sub').textContent = lang === 'tr'
-      ? `Can: ${lives} / ${maxLives} ❤️ — 21+ Blm: 10 | 50-100 Blm: 15 | 100+ her 5'te +1`
-      : `Lives: ${lives} / ${maxLives} ❤️ — Lvl 21+: 10 | Lvl 50-100: 15 | 100+ +1/5`;
-    document.getElementById('path-continue-btn').textContent = lang === 'tr'
-      ? `PATİKADA İLERLE (BÖLÜM ${toLvl} / ${MAX_LEVEL}) ▶`
-      : `CONTINUE ON TRAIL (LEVEL ${toLvl} / ${MAX_LEVEL}) ▶`;
+    document.getElementById('path-header-title').textContent = tr.pathTitle;
+    document.getElementById('path-header-sub').textContent = tr.pathSub(lives, maxLives);
+    document.getElementById('path-continue-btn').textContent = tr.pathContinue(toLvl, MAX_LEVEL);
 
     document.getElementById('path-modal').classList.remove('hidden');
     animatePathStep();
@@ -1900,6 +2410,7 @@
   }
 
   function startFinale1000() {
+    const tr = t();
     const modal = document.getElementById('finale-modal');
     const replayBtn = document.getElementById('finale-replay-btn');
     modal.classList.remove('hidden');
@@ -1950,8 +2461,8 @@
 
       let babyX, parentX;
       if (elapsed < 2.4) {
-        const t = elapsed / 2.4;
-        babyX = fw * 0.15 + t * (fw * 0.34);
+        const tNorm = elapsed / 2.4;
+        babyX = fw * 0.15 + tNorm * (fw * 0.34);
         parentX = fw * 0.58;
       } else {
         const walkT = elapsed - 2.4;
@@ -1977,9 +2488,9 @@
       fctx.textAlign = 'center';
       fctx.shadowColor = 'rgba(0,0,0,0.7)';
       fctx.shadowBlur = 8;
-      fctx.fillText('1000. BÖLÜM — BÜYÜK KAVUŞMA!', fw * 0.5, 58);
+      fctx.fillText(tr.finaleTitle, fw * 0.5, 58);
       fctx.font = '700 14px sans-serif';
-      fctx.fillText('Yavru Pudu ailesini buldu ve birlikte yola koyuldular...', fw * 0.5, 86);
+      fctx.fillText(tr.finaleSub, fw * 0.5, 86);
       fctx.shadowBlur = 0;
 
       if (elapsed > 4.8) {
@@ -2021,15 +2532,15 @@
           fctx.fillStyle = '#fde047';
           fctx.font = '900 34px sans-serif';
           fctx.textAlign = 'center';
-          fctx.fillText('— SON —', fw * 0.5, fh * 0.42);
+          fctx.fillText(tr.finaleEnd, fw * 0.5, fh * 0.42);
 
           fctx.fillStyle = '#ffffff';
           fctx.font = '700 16px sans-serif';
-          fctx.fillText('1000 Bölüm Tamamlandı! Yavru Pudu Ailesine Kavuştu ❤️', fw * 0.5, fh * 0.49);
+          fctx.fillText(tr.finaleEndSub, fw * 0.5, fh * 0.49);
 
           fctx.fillStyle = '#38bdf8';
           fctx.font = '900 18px sans-serif';
-          fctx.fillText(`FİNAL PUANI: ${score}`, fw * 0.5, fh * 0.56);
+          fctx.fillText(tr.finaleScore(score), fw * 0.5, fh * 0.56);
 
           replayBtn.classList.add('visible');
         }
@@ -2257,35 +2768,35 @@
       }
     });
 
-    targets.forEach(t => {
-      const tGrad = ctx.createRadialGradient(t.x - 5, t.y - 5, 3, t.x, t.y, t.r);
-      tGrad.addColorStop(0, t.armored ? '#4ade80' : '#86efac');
-      tGrad.addColorStop(1, t.armored ? '#14532d' : '#16a34a');
+    targets.forEach(tObj => {
+      const tGrad = ctx.createRadialGradient(tObj.x - 5, tObj.y - 5, 3, tObj.x, tObj.y, tObj.r);
+      tGrad.addColorStop(0, tObj.armored ? '#4ade80' : '#86efac');
+      tGrad.addColorStop(1, tObj.armored ? '#14532d' : '#16a34a');
       ctx.fillStyle = tGrad;
       ctx.beginPath();
-      ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+      ctx.arc(tObj.x, tObj.y, tObj.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.lineWidth = 2.5;
-      ctx.strokeStyle = t.armored ? '#fbbf24' : '#052e16';
+      ctx.strokeStyle = tObj.armored ? '#fbbf24' : '#052e16';
       ctx.stroke();
 
-      if (t.armored) {
+      if (tObj.armored) {
         ctx.fillStyle = '#94a3b8';
         ctx.beginPath();
-        ctx.arc(t.x, t.y - 4, t.r * 0.95, Math.PI, 0);
+        ctx.arc(tObj.x, tObj.y - 4, tObj.r * 0.95, Math.PI, 0);
         ctx.fill();
       }
 
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
-      ctx.arc(t.x - 4.5, t.y - 2, 4.0, 0, Math.PI * 2);
-      ctx.arc(t.x + 4.5, t.y - 2, 4.0, 0, Math.PI * 2);
+      ctx.arc(tObj.x - 4.5, tObj.y - 2, 4.0, 0, Math.PI * 2);
+      ctx.arc(tObj.x + 4.5, tObj.y - 2, 4.0, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.arc(t.x - 4.5, t.y - 2, 1.8, 0, Math.PI * 2);
-      ctx.arc(t.x + 4.5, t.y - 2, 1.8, 0, Math.PI * 2);
+      ctx.arc(tObj.x - 4.5, tObj.y - 2, 1.8, 0, Math.PI * 2);
+      ctx.arc(tObj.x + 4.5, tObj.y - 2, 1.8, 0, Math.PI * 2);
       ctx.fill();
     });
 
@@ -2337,26 +2848,72 @@
     requestAnimationFrame(loop);
   }
 
+  // ANA MENÜ & AYARLAR OLAYLARI
+  document.getElementById('menu-new-btn').addEventListener('click', () => {
+    unlockAudio();
+    playMeeSound();
+    level = 1;
+    score = 0;
+    maxLives = getMaxLivesForLevel(1);
+    lives = maxLives;
+    syncState();
+    document.getElementById('main-menu-modal').classList.add('hidden');
+    openPathMap(1, 1);
+  });
+
+  document.getElementById('menu-saved-btn').addEventListener('click', () => {
+    unlockAudio();
+    playMeeSound();
+    document.getElementById('main-menu-modal').classList.add('hidden');
+    openPathMap(level, level);
+  });
+
+  document.getElementById('menu-settings-btn').addEventListener('click', () => {
+    unlockAudio();
+    updateSettingsUI();
+    document.getElementById('settings-modal').classList.remove('hidden');
+  });
+
+  document.getElementById('settings-close-btn').addEventListener('click', () => {
+    document.getElementById('settings-modal').classList.add('hidden');
+  });
+
+  document.getElementById('settings-sound-btn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    localStorage.setItem('pudu_sound', soundOn ? '1' : '0');
+    updateSettingsUI();
+    if (soundOn) playMeeSound();
+  });
+
+  document.querySelectorAll('.lang-chip, .lang-option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      unlockAudio();
+      applyLanguage(btn.dataset.lang);
+      playTone(620, 'sine', 0.08);
+    });
+  });
+
+  document.getElementById('btn-home').addEventListener('click', openMainMenu);
+  document.getElementById('path-home-btn').addEventListener('click', openMainMenu);
+
   document.getElementById('hud-lives-btn').addEventListener('click', () => {
     if (lives < maxLives) {
       requestRewardedAd();
     } else {
-      showToast(lang === 'tr'
-        ? `❤️ Canların zaten dolu (${maxLives} / ${maxLives})!`
-        : `❤️ Lives are already full (${maxLives} / ${maxLives})!`);
+      showToast(t().livesFull(maxLives));
     }
   });
   document.getElementById('btn-map').addEventListener('click', () => openPathMap(level, level));
   document.getElementById('btn-restart').addEventListener('click', () => buildLevel(level, { fullCapOnJump: true }));
-  document.getElementById('btn-sound').addEventListener('click', (e) => {
+  document.getElementById('btn-sound').addEventListener('click', () => {
     soundOn = !soundOn;
-    e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+    localStorage.setItem('pudu_sound', soundOn ? '1' : '0');
+    updateSettingsUI();
     if (soundOn) playMeeSound();
   });
-  document.getElementById('btn-lang').addEventListener('click', (e) => {
-    lang = (lang === 'tr') ? 'en' : 'tr';
-    e.currentTarget.textContent = (lang === 'tr') ? '🇹🇷' : '🇬🇧';
-    updateHUD();
+  document.getElementById('btn-lang').addEventListener('click', () => {
+    const nextIdx = (LANGS.indexOf(lang) + 1) % LANGS.length;
+    applyLanguage(LANGS[nextIdx]);
   });
   document.getElementById('path-continue-btn').addEventListener('click', () => {
     unlockAudio();
@@ -2383,10 +2940,11 @@
   });
 
   resize();
+  applyLanguage(lang);
   syncState();
-  openPathMap(level, level);
+  openMainMenu();
   loop();
 })();
 </script>
 </body>
-</html>
+ </html>
