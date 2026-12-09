@@ -1,17 +1,14 @@
 package com.yavrupudu.patika;
 
 import android.app.Activity;
-import android.graphics.Color;
 import android.os.Bundle;
-import android.view.View;
-import android.view.WindowManager;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.TextView;
-
-import androidx.annotation.NonNull;
+import android.widget.Toast;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -25,59 +22,90 @@ import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
 
 public class MainActivity extends Activity {
 
-    // Yavru Pudu gerçek AdMob reklam birimi kimlikleri
-    private static final String INTERSTITIAL_AD_ID = "ca-app-pub-8970917241268191/3748873313";
-    private static final String REWARDED_AD_ID = "ca-app-pub-8970917241268191/6844588751";
-
     private WebView webView;
     private InterstitialAd interstitialAd;
     private RewardedAd rewardedAd;
-    private boolean loadingInterstitial = false;
-    private boolean loadingRewarded = false;
-    private int currentScore = 0;
+    private boolean isLoadingInterstitial = false;
+    private boolean isLoadingRewarded = false;
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    private void loadInterstitial() {
-        if (loadingInterstitial || interstitialAd != null) return;
-        loadingInterstitial = true;
-        InterstitialAd.load(this, INTERSTITIAL_AD_ID, new AdRequest.Builder().build(),
-                new InterstitialAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull InterstitialAd ad) {
-                        interstitialAd = ad;
-                        loadingInterstitial = false;
-                    }
+    // Resmi Google Test Reklam Birimi Kimlikleri
+    private static final String INTERSTITIAL_TEST_ID = "ca-app-pub-3940256099942544/1033173712";
+    private static final String REWARDED_TEST_ID = "ca-app-pub-3940256099942544/5224354917";
 
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError error) {
-                        interstitialAd = null;
-                        loadingInterstitial = false;
-                    }
-                });
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        webView = new WebView(this);
+        setContentView(webView);
+
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+        settings.setAllowFileAccess(true);
+        settings.setMediaPlaybackRequiresUserGesture(false);
+
+        GameBridge bridge = new GameBridge();
+        webView.addJavascriptInterface(bridge, "AndroidScore");
+        webView.addJavascriptInterface(bridge, "GameBridge");
+
+        webView.setWebViewClient(new WebViewClient());
+        webView.loadUrl("file:///android_asset/index.html");
+
+        MobileAds.initialize(this, initializationStatus -> {
+            loadInterstitialAd();
+            loadRewardedAd();
+        });
     }
 
-    private void loadRewarded() {
-        if (loadingRewarded || rewardedAd != null) return;
-        loadingRewarded = true;
-        RewardedAd.load(this, REWARDED_AD_ID, new AdRequest.Builder().build(),
-                new RewardedAdLoadCallback() {
-                    @Override
-                    public void onAdLoaded(@NonNull RewardedAd ad) {
-                        rewardedAd = ad;
-                        loadingRewarded = false;
-                    }
+    private void loadInterstitialAd() {
+        if (isLoadingInterstitial || interstitialAd != null) return;
+        isLoadingInterstitial = true;
 
-                    @Override
-                    public void onAdFailedToLoad(@NonNull LoadAdError error) {
-                        rewardedAd = null;
-                        loadingRewarded = false;
-                    }
-                });
+        AdRequest adRequest = new AdRequest.Builder().build();
+        InterstitialAd.load(this, INTERSTITIAL_TEST_ID, adRequest, new InterstitialAdLoadCallback() {
+            @Override
+            public void onAdLoaded(InterstitialAd ad) {
+                interstitialAd = ad;
+                isLoadingInterstitial = false;
+            }
+
+            @Override
+            public void onAdFailedToLoad(LoadAdError loadAdError) {
+                interstitialAd = null;
+                isLoadingInterstitial = false;
+                mainHandler.postDelayed(() -> loadInterstitialAd(), 10000);
+            }
+        });
+    }
+
+    private void loadRewardedAd() {
+        if (isLoadingRewarded || rewardedAd != null) return;
+        isLoadingRewarded = true;
+
+        AdRequest adRequest = new AdRequest.Builder().build();
+        RewardedAd.load(this, REWARDED_TEST_ID, adRequest, new RewardedAdLoadCallback() {
+            @Override
+            public void onAdLoaded(RewardedAd ad) {
+                rewardedAd = ad;
+                isLoadingRewarded = false;
+            }
+
+            @Override
+            public void onAdFailedToLoad(LoadAdError loadAdError) {
+                rewardedAd = null;
+                isLoadingRewarded = false;
+                Toast.makeText(MainActivity.this, "Reklam yüklenemedi (Kod: " + loadAdError.getCode() + ")", Toast.LENGTH_SHORT).show();
+                mainHandler.postDelayed(() -> loadRewardedAd(), 8000);
+            }
+        });
     }
 
     public class GameBridge {
+
         @JavascriptInterface
         public void setScore(int score) {
-            currentScore = Math.max(0, score);
         }
 
         @JavascriptInterface
@@ -88,18 +116,18 @@ public class MainActivity extends Activity {
                         @Override
                         public void onAdDismissedFullScreenContent() {
                             interstitialAd = null;
-                            loadInterstitial();
+                            loadInterstitialAd();
                         }
 
                         @Override
-                        public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                        public void onAdFailedToShowFullScreenContent(AdError adError) {
                             interstitialAd = null;
-                            loadInterstitial();
+                            loadInterstitialAd();
                         }
                     });
                     interstitialAd.show(MainActivity.this);
                 } else {
-                    loadInterstitial();
+                    loadInterstitialAd();
                 }
             });
         }
@@ -112,82 +140,36 @@ public class MainActivity extends Activity {
                         @Override
                         public void onAdDismissedFullScreenContent() {
                             rewardedAd = null;
-                            loadRewarded();
+                            loadRewardedAd();
                         }
 
                         @Override
-                        public void onAdFailedToShowFullScreenContent(@NonNull AdError adError) {
+                        public void onAdFailedToShowFullScreenContent(AdError adError) {
                             rewardedAd = null;
-                            loadRewarded();
+                            loadRewardedAd();
+                            Toast.makeText(MainActivity.this, "Reklam gösterim hatası: " + adError.getCode(), Toast.LENGTH_SHORT).show();
+                            webView.evaluateJavascript("window.onAdRewardFailed && window.onAdRewardFailed('Reklam gösterilemedi');", null);
                         }
                     });
+
                     rewardedAd.show(MainActivity.this, rewardItem -> {
-                        if (webView != null) {
-                            webView.evaluateJavascript("if(window.onAdRewardEarned) window.onAdRewardEarned();", null);
-                        }
+                        webView.evaluateJavascript("window.onAdRewardEarned && window.onAdRewardEarned();", null);
                     });
                 } else {
-                    loadRewarded();
-                    if (webView != null) {
-                        webView.evaluateJavascript("if(window.onAdRewardLoading) window.onAdRewardLoading();", null);
-                    }
+                    Toast.makeText(MainActivity.this, "Test reklamı hazırlanıyor, 3 saniye sonra tekrar basın...", Toast.LENGTH_SHORT).show();
+                    loadRewardedAd();
+                    webView.evaluateJavascript("window.onAdRewardFailed && window.onAdRewardFailed('Reklam hazırlanıyor');", null);
                 }
             });
         }
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-
-        Thread.setDefaultUncaughtExceptionHandler((t, e) -> runOnUiThread(() -> {
-            TextView tv = new TextView(this);
-            tv.setText("HATA:\n" + e.toString());
-            tv.setTextColor(Color.WHITE);
-            tv.setBackgroundColor(Color.BLACK);
-            tv.setPadding(32, 64, 32, 32);
-            setContentView(tv);
-        }));
-
-        try {
-            MobileAds.initialize(this, status -> {
-                loadInterstitial();
-                loadRewarded();
-            });
-
-            webView = new WebView(this);
-            WebSettings s = webView.getSettings();
-            s.setJavaScriptEnabled(true);
-            s.setDomStorageEnabled(true);
-            s.setAllowFileAccess(true);
-            s.setMediaPlaybackRequiresUserGesture(false);
-            webView.addJavascriptInterface(new GameBridge(), "AndroidScore");
-            webView.setWebViewClient(new WebViewClient());
-            setContentView(webView);
-            webView.loadUrl("file:///android_asset/index.html");
-        } catch (Throwable ex) {
-            TextView tv = new TextView(this);
-            tv.setText("ACILIS HATASI:\n" + ex.toString());
-            tv.setTextColor(Color.WHITE);
-            tv.setBackgroundColor(Color.BLACK);
-            tv.setPadding(32, 64, 32, 32);
-            setContentView(tv);
-        }
-    }
-
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) {
-            getWindow().getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                            | View.SYSTEM_UI_FLAG_FULLSCREEN
-                            | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-                            | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-            );
+    public void onBackPressed() {
+        if (webView != null && webView.canGoBack()) {
+            webView.goBack();
+        } else {
+            super.onBackPressed();
         }
     }
 }
