@@ -98,7 +98,7 @@
     height: 32px;
     padding: 0 10px;
     border-radius: 16px;
-    background: linear-gradient(180deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.95) 100%);
+    background: linear-gradient(180deg, rgba(30,41,59,0.96) 0%, rgba(15,23,42,0.96) 100%);
     border: 1.5px solid #f59e0b;
     color: #fde047;
     font-weight: 900;
@@ -126,8 +126,7 @@
     gap: 8px;
     padding: 6px 10px;
     border-radius: 24px;
-    background: rgba(15, 23, 42, 0.85);
-    backdrop-filter: blur(6px);
+    background: rgba(15, 23, 42, 0.92);
     border: 1.5px solid rgba(255,255,255,0.22);
     box-shadow: 0 6px 14px rgba(0,0,0,0.3);
     z-index: 20;
@@ -164,7 +163,7 @@
     transform: translateX(-50%);
     padding: 8px 16px;
     border-radius: 22px;
-    background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+    background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(30,41,59,0.96));
     border: 2px solid #fbbf24;
     color: #fef08a;
     font-weight: 800;
@@ -190,7 +189,7 @@
     gap: 8px;
   }
   #meter-card {
-    background: linear-gradient(180deg, rgba(15,23,42,0.92), rgba(30,41,59,0.94));
+    background: linear-gradient(180deg, rgba(15,23,42,0.94), rgba(30,41,59,0.96));
     border: 1.5px solid rgba(255,255,255,0.2);
     border-radius: 16px;
     padding: 9px 14px;
@@ -217,7 +216,6 @@
     width: 0%;
     height: 100%;
     background: linear-gradient(90deg, #22c55e 0%, #eab308 55%, #ef4444 100%);
-    transition: width 0.04s linear;
   }
   #launch-btn {
     width: 100%;
@@ -257,7 +255,7 @@
   .menu-card {
     width: 100%;
     max-width: 370px;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.94) 0%, rgba(30, 41, 59, 0.96) 100%);
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 59, 0.98) 100%);
     border: 3px solid #fbbf24;
     border-radius: 28px;
     padding: 24px 20px;
@@ -269,7 +267,6 @@
     font-size: 54px;
     line-height: 1;
     margin-bottom: 8px;
-    filter: drop-shadow(0 4px 8px rgba(0,0,0,0.45));
   }
   .menu-title {
     font-size: 24px;
@@ -343,7 +340,7 @@
     height: 36px;
     border-radius: 12px;
     border: 1.5px solid rgba(255,255,255,0.28);
-    background: rgba(15, 23, 42, 0.85);
+    background: rgba(15, 23, 42, 0.9);
     color: #e2e8f0;
     font-size: 12px;
     font-weight: 800;
@@ -363,8 +360,7 @@
   #settings-modal {
     position: absolute;
     inset: 0;
-    background: rgba(9, 13, 22, 0.86);
-    backdrop-filter: blur(5px);
+    background: rgba(9, 13, 22, 0.9);
     z-index: 92;
     display: flex;
     align-items: center;
@@ -427,7 +423,7 @@
     height: 46px;
     border-radius: 14px;
     border: 2px solid #38bdf8;
-    background: rgba(15, 23, 42, 0.9);
+    background: rgba(15, 23, 42, 0.94);
     color: #f8fafc;
     font-size: 14px;
     font-weight: 800;
@@ -453,7 +449,7 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    background: linear-gradient(180deg, rgba(15,23,42,0.95), rgba(30,41,59,0.95));
+    background: linear-gradient(180deg, rgba(15,23,42,0.96), rgba(30,41,59,0.96));
     border: 2px solid #fbbf24;
     border-radius: 18px;
     padding: 10px 12px;
@@ -492,7 +488,7 @@
     height: 36px;
     border-radius: 12px;
     border: 1.5px solid rgba(255,255,255,0.35);
-    background: rgba(15, 23, 42, 0.88);
+    background: rgba(15, 23, 42, 0.92);
     color: #fde047;
     font-size: 11px;
     font-weight: 800;
@@ -514,8 +510,7 @@
   #result-modal {
     position: absolute;
     inset: 0;
-    background: rgba(9, 13, 22, 0.84);
-    backdrop-filter: blur(5px);
+    background: rgba(9, 13, 22, 0.88);
     z-index: 60;
     display: flex;
     align-items: center;
@@ -1009,7 +1004,6 @@
   let lang = LANGS.includes(savedLang) ? savedLang : 'tr';
   let soundOn = localStorage.getItem('pudu_sound') !== '0';
 
-  const hasSavedProgress = localStorage.getItem('pudu_level') !== null || localStorage.getItem('pudu_score') !== null;
   let level = Math.min(MAX_LEVEL, Math.max(1, parseInt(localStorage.getItem('pudu_level') || '1', 10)));
   let score = parseInt(localStorage.getItem('pudu_score') || '0', 10);
   let maxLives = getMaxLivesForLevel(level);
@@ -1023,11 +1017,19 @@
   function unlockAudio() {
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     } catch (e) {}
   }
   window.addEventListener('touchstart', unlockAudio, { passive: true });
   window.addEventListener('mousedown', unlockAudio);
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) {
+      charging = false;
+      draggingAim = false;
+      unlockAudio();
+    }
+  });
 
   function playMeeSound() {
     if (!soundOn) return;
@@ -1181,6 +1183,8 @@
   }
 
   function requestRewardedAd() {
+    charging = false;
+    draggingAim = false;
     try {
       if (window.AndroidScore && typeof window.AndroidScore.showRewardedAd === 'function') {
         window.AndroidScore.showRewardedAd();
@@ -1193,17 +1197,31 @@
   }
 
   window.onAdRewardEarned = function() {
-    maxLives = getMaxLivesForLevel(level);
-    lives = maxLives;
-    levelFailed = false;
-    document.getElementById('result-modal').classList.add('hidden');
-    syncState();
-    updateHUD();
-    resetPudu();
-    showToast(t().adRewarded(maxLives));
+    setTimeout(() => {
+      clearTimeout(roundEndTimeout);
+      maxLives = getMaxLivesForLevel(level);
+      lives = maxLives;
+      levelFailed = false;
+      levelCleared = false;
+      victoryScheduled = false;
+      charging = false;
+      draggingAim = false;
+
+      document.getElementById('result-modal').classList.add('hidden');
+      document.getElementById('res-ad-btn').classList.add('hidden');
+      document.getElementById('res-btn').classList.remove('muted-secondary');
+
+      syncState();
+      updateHUD();
+      resetPudu();
+      unlockAudio();
+      showToast(t().adRewarded(maxLives));
+    }, 140);
   };
 
   window.onAdRewardLoading = function() {
+    charging = false;
+    draggingAim = false;
     showToast(t().adLoading);
   };
 
@@ -1224,7 +1242,7 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
   }
 
-  let dpr = Math.min(window.devicePixelRatio || 1, 3);
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
   let W = window.innerWidth;
   let H = window.innerHeight;
   let groundY = Math.round(H * 0.75);
@@ -1259,6 +1277,7 @@
   let aimPower = 64;
   let charging = false;
   let chargeDir = 1;
+  let draggingAim = false;
   let selectedPowerup = null;
   let usedPowerups = { lightning: false, ice: false, bomb: false };
   let levelCleared = false;
@@ -1271,7 +1290,7 @@
   let pathToLevel = level;
 
   function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * dpr);
@@ -1313,6 +1332,8 @@
     levelCleared = false;
     levelFailed = false;
     victoryScheduled = false;
+    charging = false;
+    draggingAim = false;
 
     const prevMaxLives = maxLives;
     maxLives = getMaxLivesForLevel(lvl);
@@ -1491,9 +1512,9 @@
         damageBlock(b, 9999);
       }
     });
-    targets.forEach(t => {
-      if (t.hp > 0 && Math.abs(t.x - cx) <= wb.blastRadius) {
-        damageTarget(t, 9999);
+    targets.forEach(tObj => {
+      if (tObj.hp > 0 && Math.abs(tObj.x - cx) <= wb.blastRadius) {
+        damageTarget(tObj, 9999);
       }
     });
 
@@ -1510,6 +1531,8 @@
     pudu.settledTimer = 0;
     pudu.shotProcessed = false;
     pudu.hitTntThisShot = false;
+    charging = false;
+    draggingAim = false;
     updateAimDisplay();
   }
 
@@ -1599,10 +1622,10 @@
       }
     });
 
-    targets.forEach(t => {
-      if (t.hp <= 0) return;
-      const dist = Math.hypot(t.x - x, t.y - y);
-      if (dist < radius) damageTarget(t, power * (1 - dist / radius));
+    targets.forEach(tObj => {
+      if (tObj.hp <= 0) return;
+      const dist = Math.hypot(tObj.x - x, tObj.y - y);
+      if (dist < radius) damageTarget(tObj, power * (1 - dist / radius));
     });
   }
 
@@ -1611,6 +1634,7 @@
     e.preventDefault();
     unlockAudio();
     if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
+    if (!document.getElementById('result-modal').classList.contains('hidden')) return;
     if (lives <= 0) {
       showOutOfLivesModal();
       return;
@@ -1627,10 +1651,10 @@
   }
   launchBtn.addEventListener('touchstart', startCharge, { passive: false });
   launchBtn.addEventListener('touchend', releaseCharge, { passive: false });
+  launchBtn.addEventListener('touchcancel', () => { charging = false; });
   launchBtn.addEventListener('mousedown', startCharge);
   window.addEventListener('mouseup', releaseCharge);
 
-  let draggingAim = false;
   function updateDirectAim(clientX, clientY) {
     const slingScreenX = sling.x - cameraX;
     const slingScreenY = sling.y;
@@ -1645,6 +1669,7 @@
   canvas.addEventListener('touchstart', (e) => {
     unlockAudio();
     if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
+    if (!document.getElementById('result-modal').classList.contains('hidden')) return;
     if (pudu.flying || lives <= 0 || levelCleared) return;
     const tTouch = e.touches[0];
     if (tTouch.clientY > 105 && tTouch.clientY < H - 125) {
@@ -1657,10 +1682,12 @@
     if (draggingAim) updateDirectAim(e.touches[0].clientX, e.touches[0].clientY);
   }, { passive: true });
   canvas.addEventListener('touchend', () => { draggingAim = false; });
+  canvas.addEventListener('touchcancel', () => { draggingAim = false; });
 
   canvas.addEventListener('mousedown', (e) => {
     unlockAudio();
     if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
+    if (!document.getElementById('result-modal').classList.contains('hidden')) return;
     if (pudu.flying || lives <= 0 || levelCleared) return;
     if (e.clientY > 105 && e.clientY < H - 125) {
       draggingAim = true;
@@ -1789,8 +1816,14 @@
     return Math.hypot(cx - (x1 + tVal * dx), cy - (y1 + tVal * dy)) <= cr;
   }
 
+  function isGamePausedByOverlay() {
+    return !document.getElementById('main-menu-modal').classList.contains('hidden') ||
+           !document.getElementById('path-modal').classList.contains('hidden') ||
+           !document.getElementById('finale-modal').classList.contains('hidden');
+  }
+
   function update() {
-    if (!document.getElementById('main-menu-modal').classList.contains('hidden')) return;
+    if (isGamePausedByOverlay()) return;
 
     pudu.animTime += 0.1;
     if (screenShake > 0) screenShake *= 0.85;
@@ -1984,6 +2017,8 @@
   function showOutOfLivesModal() {
     if (levelFailed) return;
     levelFailed = true;
+    charging = false;
+    draggingAim = false;
     const tr = t();
     const badge = document.getElementById('res-star-heart');
     badge.classList.remove('visible');
@@ -2486,12 +2521,9 @@
       fctx.fillStyle = '#ffffff';
       fctx.font = '900 20px sans-serif';
       fctx.textAlign = 'center';
-      fctx.shadowColor = 'rgba(0,0,0,0.7)';
-      fctx.shadowBlur = 8;
       fctx.fillText(tr.finaleTitle, fw * 0.5, 58);
       fctx.font = '700 14px sans-serif';
       fctx.fillText(tr.finaleSub, fw * 0.5, 86);
-      fctx.shadowBlur = 0;
 
       if (elapsed > 4.8) {
         const curtainT = Math.min(1, (elapsed - 4.8) / 1.8);
@@ -2562,6 +2594,8 @@
   }
 
   function draw() {
+    if (isGamePausedByOverlay()) return;
+
     ctx.save();
     if (screenShake > 0.4) ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
 
